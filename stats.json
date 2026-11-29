@@ -1,10 +1,10 @@
 {
-  "total": 498,
+  "total": 499,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 105,
-      "total": 105
+      "crates_io": 106,
+      "total": 106
     },
     "apkctl": {
       "github": 32,
@@ -67,5 +67,5 @@
       "total": 29
     }
   },
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
 }
