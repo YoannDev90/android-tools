@@ -1,6 +1,6 @@
 [package]
 name = "uitest"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "Record and replay UI touch flows on a connected Android device"
 license = "MIT"

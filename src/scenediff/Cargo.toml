@@ -1,6 +1,6 @@
 [package]
 name = "scenediff"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "Visual regression diff of two screenshots, files or device captures"
 license = "MIT"
@@ -11,7 +11,7 @@ name = "scenediff"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { path = "../adbkit", version = "0.1.0" }
+adbkit = { path = "../adbkit", version = "1.0.0" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 # default-features off drops AVIF/EXR/GIF/TIFF/etc.: the encoder pulls in

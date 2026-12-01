@@ -1,6 +1,6 @@
 [package]
 name = "iconkit"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "Material Symbols icon search and downloader — browse fonts.google.com/icons, fetch SVG or VectorDrawable"
 license = "MIT"

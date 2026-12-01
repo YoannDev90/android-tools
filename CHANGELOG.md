@@ -6,6 +6,8 @@ crate versions in `Cargo.toml`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 
 - `trace`: capture an atrace trace from the device with validated

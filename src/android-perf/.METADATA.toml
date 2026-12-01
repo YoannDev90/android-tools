@@ -1,6 +1,6 @@
 [package]
 name = "android-perf"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 description = "App performance over adb — perf samples live CPU/RAM/battery/FPS and benchmarks cold/warm starts"
 license = "MIT"
