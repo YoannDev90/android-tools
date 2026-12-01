@@ -36,8 +36,11 @@ pub fn convert(value: f64, from: Unit, to: Unit, density: u32, font_scale: f64) 
 	if density == 0 {
 		bail!("density must be > 0 dpi");
 	}
-	if font_scale.is_nan() || font_scale <= 0.0 {
-		bail!("font scale must be > 0");
+	if !value.is_finite() {
+		bail!("value must be finite");
+	}
+	if !font_scale.is_finite() || font_scale <= 0.0 {
+		bail!("font scale must be a finite value > 0");
 	}
 	let px = to_px(value, from, density, font_scale);
 	Ok(from_px(px, to, density, font_scale))
@@ -74,6 +77,13 @@ mod tests {
 
 	fn approx(a: f64, b: f64) {
 		assert!((a - b).abs() < 1e-9, "{a} != {b}");
+	}
+
+	#[test]
+	fn non_finite_inputs_are_rejected() {
+		assert!(convert(f64::INFINITY, Unit::Dp, Unit::Px, 160, 1.0).is_err());
+		assert!(convert(f64::NAN, Unit::Px, Unit::Dp, 160, 1.0).is_err());
+		assert!(convert(16.0, Unit::Dp, Unit::Px, 160, f64::INFINITY).is_err());
 	}
 
 	#[test]
