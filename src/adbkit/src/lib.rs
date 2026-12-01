@@ -205,6 +205,21 @@ pub fn parse_wm_density(out: &str) -> Option<u32> {
 	over.or(physical)
 }
 
+/// Dump the current UI hierarchy through a file on `/sdcard` — the route
+/// that works everywhere; `uiautomator dump` to stdout truncates on some
+/// devices.
+pub fn dump_hierarchy(dev: &Adb, remote: &str) -> Result<String> {
+	dev.shell_timeout(&["uiautomator", "dump", remote], Duration::from_secs(8))
+		.context("uiautomator dump")?;
+	let xml = dev.exec_out(&["cat", remote])?;
+	let xml = String::from_utf8_lossy(&xml).into_owned();
+	if !xml.contains("<hierarchy") {
+		let preview: String = xml.chars().take(200).collect();
+		bail!("dump is not a hierarchy (screen off or locked?): {preview}");
+	}
+	Ok(xml)
+}
+
 /// Spawn `cmd`, kill it after `timeout`, return its stdout.
 ///
 /// The pipes are drained on threads: a child that writes more than the pipe
