@@ -37,18 +37,7 @@ pub fn parse_hierarchy_checked(xml: &str) -> Result<Vec<Node>> {
 
 /// Dump UI hierarchy from the device (via /sdcard, works reliably).
 pub fn dump(dev: &Adb) -> Result<String> {
-	dev.shell_timeout(
-		&["uiautomator", "dump", "/sdcard/uitool.xml"],
-		std::time::Duration::from_secs(8),
-	)
-	.context("uiautomator dump")?;
-	let xml = dev.exec_out(&["cat", "/sdcard/uitool.xml"])?;
-	let xml = String::from_utf8_lossy(&xml).into_owned();
-	if !xml.contains("<hierarchy") {
-		let preview: String = xml.chars().take(200).collect();
-		bail!("dump failed (screen off or locked?): {preview}");
-	}
-	Ok(xml)
+	adbkit::dump_hierarchy(dev, "/sdcard/uitool.xml")
 }
 
 /// Best node for tapping, in decreasing order of directness:

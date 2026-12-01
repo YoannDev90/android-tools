@@ -84,6 +84,12 @@ impl From<ModeArg> for Mode {
 
 fn main() -> Result<()> {
 	let cli = Cli::parse();
+	if let Some(pkg) = &cli.package {
+		adbkit::check_package(pkg)?;
+	}
+	if let Some(component) = &cli.component {
+		adbkit::check_component(component)?;
+	}
 
 	// `--mode` is the general form; `--cold`/`--warm` are its common shorthands.
 	let mode = match (cli.mode, cli.cold, cli.warm) {

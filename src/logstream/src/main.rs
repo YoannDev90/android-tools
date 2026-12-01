@@ -137,7 +137,9 @@ fn main() -> Result<()> {
 type PidSlot = std::sync::Arc<std::sync::Mutex<Option<u32>>>;
 
 fn log_slot_lock(p: &PidSlot) -> std::sync::MutexGuard<'_, Option<u32>> {
-	p.lock().unwrap()
+	// A panic elsewhere must not take the log view down; the guarded value is
+	// a plain Option, so a poisoned lock is safe to recover.
+	p.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Merge the current app pid into the filter's pid set (accumulating: pids of
@@ -211,7 +213,8 @@ fn handle_event_plain(
 			refresh_pids(filter, pid_slot, mode);
 			let is_crash = rec.tag == "AndroidRuntime" && rec.msg.contains("FATAL EXCEPTION");
 			let at = rec.epoch_ms;
-			if filter.keep(&rec) {
+			let kept = filter.keep(&rec);
+			if kept {
 				let e = buffer_entry(rec);
 				if json {
 					let l = render::json_line(&e.record);
@@ -226,7 +229,7 @@ fn handle_event_plain(
 					f.flush()?;
 				}
 			}
-			if is_crash {
+			if kept && is_crash {
 				let e = entry_from_banner(Banner::Crash, at);
 				if !json {
 					renderer.write_to(raw, &e)?;
@@ -401,7 +404,8 @@ fn event_loop<B: ratatui::backend::Backend>(
 					app.not_running = log_slot_lock(pid_slot).is_none() && mode == PidMode::App;
 					let is_crash =
 						rec.tag == "AndroidRuntime" && rec.msg.contains("FATAL EXCEPTION");
-					if app.filter.keep(&rec) {
+					let kept = app.filter.keep(&rec);
+					if kept {
 						if let Some(f) = out_file.as_mut() {
 							f.write_all(render::raw_line(&rec).as_bytes())?;
 							f.write_all(b"\n")?;
@@ -410,7 +414,7 @@ fn event_loop<B: ratatui::backend::Backend>(
 					}
 					let at = rec.epoch_ms;
 					app.push_record(rec);
-					if is_crash {
+					if kept && is_crash {
 						app.push_banner(Banner::Crash, at);
 						write_banner_note(out_file, &Banner::Crash.text())?;
 					}

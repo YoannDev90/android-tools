@@ -78,9 +78,13 @@ fn main() {
 }
 
 fn run(cli: &Cli) -> Result<()> {
+	for pkg in &cli.packages {
+		adbkit::check_package(pkg)?;
+	}
 	let serial = pick_serial(cli.serial.as_deref())?;
 	let dev = Adb::new(&serial);
-	let interval = Duration::from_millis(cli.interval_ms.max(50));
+	let interval_ms = cli.interval_ms.max(50);
+	let interval = Duration::from_millis(interval_ms);
 
 	// Resolve uid up front: `batterystats` attributes drain to the uid
 	// string, not always to the package name.
@@ -215,7 +219,7 @@ fn run(cli: &Cli) -> Result<()> {
 
 	let elapsed_s = started.elapsed().as_secs_f64();
 	if cli.json {
-		write_json(cli, &serial, &samples, &apps, elapsed_s)?;
+		write_json(cli, &serial, &samples, &apps, elapsed_s, interval_ms)?;
 	} else if cli.out.is_some() {
 		// stdout is free — keep it as the human-readable surface.
 		print_summaries(&samples, &apps, io::stdout())?;
@@ -282,6 +286,7 @@ fn write_json(
 	samples: &[Sample],
 	apps: &[(String, AppCtx)],
 	elapsed_s: f64,
+	interval_ms: u64,
 ) -> Result<()> {
 	#[derive(serde::Serialize)]
 	struct Document<'a> {
@@ -294,7 +299,7 @@ fn write_json(
 	}
 	let doc = Document {
 		serial,
-		interval_ms: cli.interval_ms,
+		interval_ms,
 		duration_s: cli.duration_s,
 		elapsed_s,
 		samples,

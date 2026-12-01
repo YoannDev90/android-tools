@@ -12,6 +12,7 @@ use crate::parse::{parse_threadtime, Record};
 
 /// Resolve the actual package name: try `pkg`, then `pkg.debug`.
 pub fn resolve_package(serial: &str, pkg: &str) -> Result<String> {
+	adbkit::check_package(pkg)?;
 	let adb = Adb::new(serial);
 	for candidate in [pkg.to_string(), format!("{pkg}.debug")] {
 		if let Some(out) = adb.shell_opt(&["pm", "path", &candidate]) {
@@ -99,7 +100,7 @@ pub fn spawn_pid_watcher(
 	let out_slot = Arc::clone(&current);
 	std::thread::spawn(move || loop {
 		let pid = pid_of(&serial, &package);
-		let mut guard = out_slot.lock().unwrap();
+		let mut guard = out_slot.lock().unwrap_or_else(|e| e.into_inner());
 		if *guard != pid {
 			*guard = pid;
 			if tx.send(Event::PidChanged(pid)).is_err() {

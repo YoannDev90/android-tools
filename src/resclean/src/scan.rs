@@ -138,9 +138,15 @@ fn walk(root: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
 	for entry in entries {
 		let entry = entry?;
 		let path = entry.path();
+		let file_type = entry.file_type()?;
+		// Symlinks can point back up the tree; the scanner only cares about
+		// real resource files, so never follow them.
+		if file_type.is_symlink() {
+			continue;
+		}
 		let name = entry.file_name();
 		let name = name.to_string_lossy();
-		if path.is_dir() {
+		if file_type.is_dir() {
 			if !SKIP_DIRS.contains(&name.as_ref()) {
 				walk(&path, out)?;
 			}
@@ -394,5 +400,17 @@ mod tests {
 		let report = scan(&dir, &keep).unwrap();
 		assert!(!report.dead.contains_key("string"));
 		assert_eq!(report.total(), 2);
+	}
+	#[cfg(unix)]
+	#[test]
+	fn symlink_loops_are_not_followed() {
+		let dir = std::env::temp_dir().join(format!("resclean-loop-{}", std::process::id()));
+		let _ = std::fs::remove_dir_all(&dir);
+		std::fs::create_dir_all(dir.join("res/values")).unwrap();
+		std::fs::write(dir.join("res/values/values.xml"), "<resources/>").unwrap();
+		std::os::unix::fs::symlink(&dir, dir.join("res/loop")).unwrap();
+		let report = scan(&dir, &[]).unwrap();
+		assert_eq!(report.total(), 0);
+		std::fs::remove_dir_all(&dir).ok();
 	}
 }

@@ -27,6 +27,23 @@ pub fn press(dev: &Adb, x: i32, y: i32, duration: u64) -> Result<()> {
 	Ok(())
 }
 
+/// Argument for `adb shell input text`: whitespace becomes `%s` (the Input
+/// command's spelling for a space) and the whole string is single-quoted, so
+/// `;`, `$()` and backticks stay literal text on the device shell.
+pub fn input_text_arg(text: &str) -> String {
+	let mut out = String::with_capacity(text.len() + 2);
+	out.push('\'');
+	for c in text.chars() {
+		match c {
+			'\'' => out.push_str("'\\''"),
+			c if c.is_whitespace() => out.push_str("%s"),
+			c => out.push(c),
+		}
+	}
+	out.push('\'');
+	out
+}
+
 /// Wake screen, dismiss keyguard, collapse status bar / notifications.
 pub fn wake(dev: &Adb) -> Result<()> {
 	dev.shell_quiet(&["input", "keyevent", "KEYCODE_WAKEUP"]);
@@ -37,4 +54,15 @@ pub fn wake(dev: &Adb) -> Result<()> {
 
 pub fn screencap(dev: &Adb) -> Result<Vec<u8>> {
 	dev.exec_out(&["screencap", "-p"])
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn input_text_is_quoted_and_spaces_become_percent_s() {
+		assert_eq!(input_text_arg("hello world"), "'hello%sworld'");
+		assert_eq!(input_text_arg("it's; reboot"), "'it'\\''s;%sreboot'");
+	}
 }

@@ -5,7 +5,6 @@ edition = "2021"
 description = "Material Symbols icon search and downloader — browse fonts.google.com/icons, fetch SVG or VectorDrawable"
 license = "MIT"
 repository.workspace = true
-homepage.workspace = true
 
 [[bin]]
 name = "iconkit"

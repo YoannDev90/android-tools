@@ -35,8 +35,8 @@
 #                         (default: ${XDG_STATE_HOME:-~/.local/state}/android-tools)
 #   NO_COLOR=1            disable colours
 #
-# Needs: bash, tar (with xz), curl or wget. Checksums use sha256sum,
-# shasum or openssl when one is available.
+# Needs: bash, tar (with xz), curl or wget, and sha256sum, shasum or
+# openssl — the installer refuses to install an unverified download.
 
 set -euo pipefail
 

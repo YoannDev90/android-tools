@@ -5,7 +5,7 @@
   "license": "MIT",
   "language": "rust",
   "edition": "2021",
-  "catalog_updated": "2026-11-05",
+  "catalog_updated": "2026-12-01",
   "repository": {
     "type": "git",
     "root": ".",
@@ -72,7 +72,7 @@
           "hierarchy.rs",
           "../tests/fake_adb.rs"
         ],
-        "loc": 870
+        "loc": 932
       }
     },
     {
@@ -124,7 +124,7 @@
           "main.rs",
           "cmds.rs"
         ],
-        "loc": 313
+        "loc": 302
       }
     },
     {
@@ -175,7 +175,7 @@
           "main.rs",
           "gen.rs"
         ],
-        "loc": 950
+        "loc": 961
       }
     },
     {
@@ -223,7 +223,7 @@
           "main.rs",
           "convert.rs"
         ],
-        "loc": 212
+        "loc": 222
       }
     },
     {
@@ -333,7 +333,7 @@
           "rules.rs",
           "device.rs"
         ],
-        "loc": 610
+        "loc": 566
       }
     },
     {
@@ -393,7 +393,7 @@
           "render.rs",
           "tui.rs"
         ],
-        "loc": 2427
+        "loc": 2444
       }
     },
     {
@@ -443,7 +443,7 @@
           "parse.rs",
           "output.rs"
         ],
-        "loc": 768
+        "loc": 773
       }
     },
     {
@@ -492,7 +492,7 @@
           "main.rs",
           "scan.rs"
         ],
-        "loc": 500
+        "loc": 518
       }
     },
     {
@@ -546,7 +546,7 @@
           "diff.rs",
           "output.rs"
         ],
-        "loc": 566
+        "loc": 569
       }
     },
     {
@@ -600,7 +600,7 @@
           "stats.rs",
           "output.rs"
         ],
-        "loc": 1044
+        "loc": 1051
       }
     },
     {
@@ -650,7 +650,7 @@
           "vd.rs",
           "lib.rs"
         ],
-        "loc": 538
+        "loc": 524
       }
     },
     {
@@ -704,7 +704,7 @@
           "shot.rs",
           "pick.rs"
         ],
-        "loc": 785
+        "loc": 803
       }
     }
   ]

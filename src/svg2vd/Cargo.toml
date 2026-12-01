@@ -5,7 +5,6 @@ edition = "2021"
 description = "SVG → Android VectorDrawable XML converter — pure, no device, no Android SDK"
 license = "MIT"
 repository.workspace = true
-homepage.workspace = true
 
 [lib]
 name = "svg2vd"

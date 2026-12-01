@@ -5,7 +5,6 @@ edition = "2021"
 description = "Android density asset generator — launcher, notification, adaptive, 9-patch, debug badges from one source PNG"
 license = "MIT"
 repository.workspace = true
-homepage.workspace = true
 
 [[bin]]
 name = "assetgen"

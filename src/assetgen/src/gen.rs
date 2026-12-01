@@ -138,29 +138,33 @@ pub fn launcher(
 /// convention — the system tints them).
 pub fn notification(source: &DynamicImage, name: &str) -> Result<Vec<Asset>, String> {
 	check_name(name)?;
-	Ok(size_table(NOTIFICATION_DP)
+	size_table(NOTIFICATION_DP)
 		.into_iter()
-		.map(|(density, size)| Asset {
-			dir: format!("drawable-{density}"),
-			file: format!("{name}.png"),
-			image: Some(resize_square(source, size).expect("square checked by caller")),
-			text: None,
+		.map(|(density, size)| {
+			Ok(Asset {
+				dir: format!("drawable-{density}"),
+				file: format!("{name}.png"),
+				image: Some(resize_square(source, size)?),
+				text: None,
+			})
 		})
-		.collect())
+		.collect()
 }
 
 /// Generic drawable at a caller-chosen dp base.
 pub fn drawable(source: &DynamicImage, name: &str, dp: u32) -> Result<Vec<Asset>, String> {
 	check_name(name)?;
-	Ok(size_table(dp)
+	size_table(dp)
 		.into_iter()
-		.map(|(density, size)| Asset {
-			dir: format!("drawable-{density}"),
-			file: format!("{name}.png"),
-			image: Some(resize_square(source, size).expect("square checked by caller")),
-			text: None,
+		.map(|(density, size)| {
+			Ok(Asset {
+				dir: format!("drawable-{density}"),
+				file: format!("{name}.png"),
+				image: Some(resize_square(source, size)?),
+				text: None,
+			})
 		})
-		.collect())
+		.collect()
 }
 
 pub enum Background {
@@ -509,6 +513,13 @@ mod tests {
 		assert_eq!(resize_square(&source(192), 96).unwrap().dimensions(), (96, 96));
 		let wide = DynamicImage::ImageRgba8(RgbaImage::from_pixel(200, 100, Rgba([0, 0, 0, 255])));
 		assert!(resize_square(&wide, 96).is_err());
+	}
+
+	#[test]
+	fn non_square_sources_are_errors_for_notification_and_drawable() {
+		let wide = DynamicImage::ImageRgba8(RgbaImage::from_pixel(200, 100, Rgba([0, 0, 0, 255])));
+		assert!(notification(&wide, "ic_stat").is_err());
+		assert!(drawable(&wide, "bg_hero", 24).is_err());
 	}
 
 	#[test]

@@ -67,6 +67,9 @@ fn main() {
 }
 
 fn run(cli: &Cli) -> Result<i32> {
+	if !cli.threshold.is_finite() || cli.threshold < 0.0 {
+		bail!("--threshold must be a finite value >= 0");
+	}
 	let (a, b, la, lb) = if cli.device {
 		if cli.a.is_some() || cli.b.is_some() {
 			bail!("--device takes no image paths");

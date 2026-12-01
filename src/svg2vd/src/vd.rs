@@ -133,10 +133,10 @@ fn stroke_attrs(attrs: &mut String, s: &Stroke, warnings: &mut Vec<String>, dept
 	match s.linecap() {
 		LineCap::Butt => {}
 		LineCap::Round => {
-			attrs.push_str(&format!("\n{}    android:strokeLinecap=\"round\"", indent(depth)))
+			attrs.push_str(&format!("\n{}    android:strokeLineCap=\"round\"", indent(depth)))
 		}
 		LineCap::Square => {
-			attrs.push_str(&format!("\n{}    android:strokeLinecap=\"square\"", indent(depth)))
+			attrs.push_str(&format!("\n{}    android:strokeLineCap=\"square\"", indent(depth)))
 		}
 	}
 	match s.linejoin() {
@@ -146,36 +146,23 @@ fn stroke_attrs(attrs: &mut String, s: &Stroke, warnings: &mut Vec<String>, dept
 			let limit = s.miterlimit().get();
 			if (limit - 4.0).abs() > f32::EPSILON {
 				attrs.push_str(&format!(
-					"\n{}    android:strokeMiterlimit=\"{}\"",
+					"\n{}    android:strokeMiterLimit=\"{}\"",
 					indent(depth),
 					num(limit)
 				));
 			}
 		}
 		LineJoin::Round => {
-			attrs.push_str(&format!("\n{}    android:strokeLinejoin=\"round\"", indent(depth)))
+			attrs.push_str(&format!("\n{}    android:strokeLineJoin=\"round\"", indent(depth)))
 		}
 		LineJoin::Bevel => {
-			attrs.push_str(&format!("\n{}    android:strokeLinejoin=\"bevel\"", indent(depth)))
+			attrs.push_str(&format!("\n{}    android:strokeLineJoin=\"bevel\"", indent(depth)))
 		}
 	}
-	if let Some(dash) = s.dasharray() {
-		if !dash.is_empty() {
-			let list: Vec<String> = dash.iter().map(|d| num(*d)).collect();
-			attrs.push_str(&format!(
-				"\n{}    android:strokeDasharray=\"{}\"",
-				indent(depth),
-				list.join(",")
-			));
-			let offset = s.dashoffset();
-			if offset.abs() > f32::EPSILON {
-				attrs.push_str(&format!(
-					"\n{}    android:strokeDashoffset=\"{}\"",
-					indent(depth),
-					num(offset)
-				));
-			}
-		}
+	if s.dasharray().is_some_and(|d| !d.is_empty()) {
+		warnings.push(
+			"dashed stroke is not representable in a VectorDrawable — drawing it solid".into(),
+		);
 	}
 }
 
@@ -355,7 +342,7 @@ mod tests {
 		assert!(out.xml.contains('C'), "{}", out.xml);
 		assert!(out.xml.contains("android:strokeColor=\"#FF0000FF\""));
 		assert!(out.xml.contains("android:strokeWidth=\"1.5\""));
-		assert!(out.xml.contains("android:strokeLinecap=\"round\""));
+		assert!(out.xml.contains("android:strokeLineCap=\"round\""));
 	}
 
 	#[test]
@@ -381,7 +368,7 @@ mod tests {
 	}
 
 	#[test]
-	fn stroke_dashes_joins_and_miter_are_emitted_when_non_default() {
+	fn stroke_dashes_warn_joins_and_miter_are_emitted_when_non_default() {
 		let out = convert_ok(
 			r##"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">
                  <path fill="none" stroke="#000" stroke-width="2" stroke-dasharray="3 2"
@@ -391,13 +378,12 @@ mod tests {
                        d="M1 4h6"/>
                </svg>"##,
 		);
-		assert!(out.xml.contains("android:strokeDasharray=\"3,2\""), "{}", out.xml);
-		assert!(out.xml.contains("android:strokeDashoffset=\"1\""));
-		assert!(out.xml.contains("android:strokeLinejoin=\"bevel\""));
+		assert!(out.warnings.iter().any(|w| w.contains("dashed stroke")), "{:?}", out.warnings);
+		assert!(out.xml.contains("android:strokeLineJoin=\"bevel\""));
 		// miterlimit only exists on miter joins — usvg drops it on a
 		// bevel path, and a plain miter join omits the default.
-		assert!(out.xml.contains("android:strokeMiterlimit=\"8\""), "{}", out.xml);
-		assert!(!out.xml.contains("strokeLinecap"), "butt is the default, omitted");
+		assert!(out.xml.contains("android:strokeMiterLimit=\"8\""), "{}", out.xml);
+		assert!(!out.xml.contains("strokeLineCap"), "butt is the default, omitted");
 	}
 
 	#[test]

@@ -291,7 +291,15 @@ install_tool() { # tool — non-zero when the tool could not be installed
 		sha=""
 	fi
 	remote="$(http_get "$url.sha256" 2>/dev/null | awk '{print $1}' || true)"
-	if [ -n "$remote" ] && [ -n "$sha" ] && [ "$remote" != "$sha" ]; then
+	if [ -z "$remote" ]; then
+		warn "no published checksum for $asset — refusing to install unverified"
+		return 1
+	fi
+	if [ -z "$sha" ]; then
+		warn "no SHA-256 tool available — refusing to install unverified $asset"
+		return 1
+	fi
+	if [ "$remote" != "$sha" ]; then
 		warn "checksum mismatch for $asset (expected $remote, got $sha)"
 		return 1
 	fi
@@ -732,8 +740,8 @@ cmd_uninstall() {
 #                         (default: ${XDG_STATE_HOME:-~/.local/state}/android-tools)
 #   NO_COLOR=1            disable colours
 #
-# Needs: bash, tar (with xz), curl or wget. Checksums use sha256sum,
-# shasum or openssl when one is available.
+# Needs: bash, tar (with xz), curl or wget, and sha256sum, shasum or
+# openssl — the installer refuses to install an unverified download.
 
 set -euo pipefail
 

@@ -2,10 +2,9 @@
 name = "perfpoll"
 version = "0.1.0"
 edition = "2021"
-description = "Per-app perf sampler over adb — CPU, RAM, battery drain, fps to CSV"
+description = "Per-app performance sampler over adb — CPU, RAM, battery drain, fps to CSV/JSON"
 license = "MIT"
 repository.workspace = true
-homepage.workspace = true
 
 [[bin]]
 name = "perfpoll"

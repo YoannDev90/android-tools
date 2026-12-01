@@ -237,8 +237,10 @@ fn main() -> Result<()> {
 		}
 		Cmd::Launch { target } => {
 			let component = if target.contains('/') {
+				adbkit::check_component(&target)?;
 				target
 			} else {
+				adbkit::check_package(&target)?;
 				adbkit::resolve_launcher(&dev, &target)?
 			};
 			dev.shell(&["am", "start", "-n", &component])?;
@@ -248,22 +250,21 @@ fn main() -> Result<()> {
 			let c = if code.chars().all(|c| c.is_ascii_digit()) {
 				code
 			} else {
+				if !code.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+					bail!("not a key name or code: {code:?}");
+				}
 				format!("KEYCODE_{code}")
 			};
 			dev.shell(&["input", "keyevent", &c])?;
 			println!("{c}");
 		}
 		Cmd::Input { text } => {
-			// adb input text: spaces as %s, escape shell specials lightly.
-			let escaped = text
-				.replace('\\', "\\\\")
-				.replace(' ', "%s")
-				.replace('"', "\\\"")
-				.replace("'", "%s");
+			let escaped = adb::input_text_arg(&text);
 			dev.shell(&["input", "text", &escaped])?;
 			println!("sent {} bytes", text.len());
 		}
 		Cmd::Stop { package } => {
+			adbkit::check_package(&package)?;
 			dev.shell(&["am", "force-stop", &package])?;
 			println!("stopped {package}");
 		}
