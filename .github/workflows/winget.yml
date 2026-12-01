@@ -46,10 +46,12 @@ jobs:
           - iconkit
           - layoutlint
           - logstream
+          - netprof
           - android-perf
           - resclean
           - scenediff
           - svg2vd
+          - trace
           - uitest
           - uitool
     steps:

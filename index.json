@@ -573,6 +573,57 @@
       }
     },
     {
+      "id": "netprof",
+      "name": "netprof",
+      "path": "src/netprof",
+      "version": "0.1.0",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "Sample per-interface network throughput on the connected Android device",
+      "long_description": "Samples /proc/net/dev on the connected device at a configurable interval and reports receive/transmit throughput: per-sample rates, totals, averages and peaks, as a short text summary or JSON. The interface is auto-picked (Wi-Fi, cellular, Ethernet) or passed explicitly. Interface-level traffic only; use dumpsys netstats for a per-app breakdown.",
+      "readme": "src/netprof/README.md",
+      "license_file": "src/netprof/LICENSE",
+      "manifest": "src/netprof/Cargo.toml",
+      "entrypoint": "src/netprof/src/main.rs",
+      "category": "development",
+      "tags": [
+        "android",
+        "adb",
+        "network",
+        "throughput",
+        "profiling",
+        "performance",
+        "json",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH",
+        "device": "Connected device/emulator with USB debugging authorized"
+      },
+      "features": [
+        "Samples /proc/net/dev at --interval-ms for --duration seconds",
+        "Auto-picks wlan0/rmnet_data0/eth0/radio0 or takes --interface",
+        "Reports rx/tx totals, average and peak rates, plus per-sample JSON",
+        "Validates interface names before they reach adb",
+        "Device-free --dry-run"
+      ],
+      "dependencies": {
+        "adbkit": "0.1 (path)",
+        "anyhow": "1",
+        "clap": "4",
+        "serde": "1",
+        "serde_json": "1"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs"
+        ],
+        "loc": 278
+      }
+    },
+    {
       "id": "resclean",
       "name": "resclean",
       "path": "src/resclean",
@@ -724,6 +775,54 @@
           "lib.rs"
         ],
         "loc": 524
+      }
+    },
+    {
+      "id": "trace",
+      "name": "trace",
+      "path": "src/trace",
+      "version": "0.1.0",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "Capture an Android atrace trace from the connected device",
+      "long_description": "Starts atrace on the connected device, records for a fixed duration with a configurable ring buffer and category set, stops it, and writes the trace text to the host. Categories are validated against atrace's known set, --list prints them, and --dry-run shows the exact adb commands without touching a device.",
+      "readme": "src/trace/README.md",
+      "license_file": "src/trace/LICENSE",
+      "manifest": "src/trace/Cargo.toml",
+      "entrypoint": "src/trace/src/main.rs",
+      "category": "development",
+      "tags": [
+        "android",
+        "adb",
+        "atrace",
+        "trace",
+        "perfetto",
+        "profiling",
+        "performance",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH",
+        "device": "Connected device/emulator with USB debugging authorized"
+      },
+      "features": [
+        "Start/stop atrace with --duration, --buffer-kb and repeatable --category",
+        "Writes the trace to a host file via adb exec-out cat",
+        "Validated category list, --list, and device-free --dry-run",
+        "Cleans up the remote trace file on success and failure"
+      ],
+      "dependencies": {
+        "adbkit": "0.1 (path)",
+        "anyhow": "1",
+        "clap": "4"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs"
+        ],
+        "loc": 159
       }
     },
     {

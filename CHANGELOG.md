@@ -8,6 +8,10 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `trace`: capture an atrace trace from the device with validated
+  categories, duration/buffer controls, `--dry-run` and `--list`.
+- `netprof`: sample `/proc/net/dev` and report rx/tx throughput with
+  per-sample JSON, averages and peaks.
 - `resclean` and `layoutlint`: `--write-baseline` / `--baseline` accept
   known findings so CI only fails on new ones.
 - `apkscan`: offline APK audit (AXML manifest, permissions, components,

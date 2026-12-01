@@ -226,8 +226,8 @@ $ReleaseUrl = "https://github.com/$Repo/releases/latest/download"
 # fetched. Library crates stay out — they ship no binary.
 $FallbackTools = @(
     'apkscan', 'apkctl', 'assetgen', 'devstate', 'dp2px', 'iconkit', 'layoutlint',
-    'logstream', 'android-perf', 'resclean', 'scenediff', 'svg2vd', 'uitest',
-    'uitool'
+    'logstream', 'netprof', 'android-perf', 'resclean', 'scenediff', 'svg2vd', 'trace',
+    'uitest', 'uitool'
 )
 $Commands = @('install', 'update', 'list', 'uninstall', 'help')
 

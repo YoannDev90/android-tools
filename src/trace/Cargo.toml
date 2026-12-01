@@ -1,0 +1,16 @@
+[package]
+name = "trace"
+version = "0.1.0"
+edition = "2021"
+description = "Capture an Android atrace/perfetto trace from the connected device"
+license = "MIT"
+repository.workspace = true
+
+[[bin]]
+name = "trace"
+path = "src/main.rs"
+
+[dependencies]
+adbkit = { path = "../adbkit" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
