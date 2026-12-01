@@ -17,7 +17,7 @@ options=(!lto)
 depends=('android-tools')
 makedepends=('rust')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/YoannDev90/android-tools/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('f6a32d5f225b32f53785489ad73037b8d1d430a76650a6832d14d5d9af3e65a2')
+sha256sums=('428c0cc691ff59acf3930827c564c51cba4514a7201c07206b6715d260168a70')
 
 # The tarball is the whole workspace: path dependencies (adbkit, svg2vd) live
 # in sibling directories, so cargo runs from the workspace root and builds
