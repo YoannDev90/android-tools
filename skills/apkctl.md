@@ -20,6 +20,7 @@ apkctl install-multiple base.apk split.config.arm64_v8a.apk
 apkctl install app-release.apk -r -g      # reinstall + grant runtime permissions
 apkctl grant com.example.app android.permission.CAMERA
 apkctl revoke com.example.app android.permission.CAMERA
+apkctl wait-boot --timeout 120           # framework boot complete
 apkctl kill com.example.app               # force-stop (not running = OK)
 apkctl clear-data com.example.app         # pm clear: data + cache
 apkctl clear-cache com.example.app        # pm clear --cache-only (API 33+)
@@ -40,6 +41,7 @@ apkctl --json --all kill com.example.app  # one report object, machine-readable
 | `install-multiple <apk>...` | host `adb install-multiple` | split APKs |
 | `grant <pkg> <perm>` | `pm grant <pkg> <perm>` | runtime permission |
 | `revoke <pkg> <perm>` | `pm revoke <pkg> <perm>` | runtime permission |
+| `wait-boot` | `getprop sys.boot_completed` | poll until 1 or timeout |
 | `clear-data <pkg>` | `pm clear <pkg>` | wipes data **and** cache |
 | `clear-cache <pkg>` | `pm clear --cache-only <pkg>` | per-app cache; API 33+, `run-as` fallback |
 | `kill <pkg>` | `am force-stop <pkg>` | not running is a success |

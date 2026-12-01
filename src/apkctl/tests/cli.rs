@@ -63,6 +63,19 @@ fn install_multiple_requires_at_least_one_apk() {
 }
 
 #[test]
+fn wait_boot_times_out_on_a_missing_device() {
+	let out = apkctl()
+		.args(["-s", "fake", "--json", "wait-boot", "--timeout", "1"])
+		.output()
+		.expect("run apkctl");
+	assert_eq!(out.status.code(), Some(1));
+	let v: serde_json::Value = serde_json::from_slice(&out.stdout).expect("JSON on stdout");
+	assert_eq!(v["action"], "wait-boot");
+	assert_eq!(v["target"], "-");
+	assert!(v["results"][0]["error"].as_str().unwrap().contains("did not finish booting"));
+}
+
+#[test]
 fn grant_rejects_a_permission_with_shell_syntax() {
 	let out = apkctl()
 		.args(["-s", "fake", "--json", "grant", "com.example.app", "bad;rm"])

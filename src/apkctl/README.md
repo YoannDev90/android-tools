@@ -31,6 +31,7 @@ apkctl install app-debug.apk              # adb install
 apkctl install-multiple base.apk split.config.arm64_v8a.apk
 apkctl grant com.example.app android.permission.CAMERA
 apkctl revoke com.example.app android.permission.CAMERA
+apkctl wait-boot --timeout 120           # sys.boot_completed == 1
 apkctl kill com.example.app               # force-stop (not running = OK)
 apkctl clear-data com.example.app         # pm clear: data + cache
 apkctl clear-cache com.example.app        # pm clear --cache-only (API 33+)
@@ -52,6 +53,7 @@ apkctl --json --all kill com.example.app  # one report object, machine-readable
 | `install-multiple <apk>...` | host `adb install-multiple` | split APK sets |
 | `grant <pkg> <permission>` | `pm grant <pkg> <permission>` | runtime permissions |
 | `revoke <pkg> <permission>` | `pm revoke <pkg> <permission>` | runtime permissions |
+| `wait-boot` | `getprop sys.boot_completed` poll | `--timeout` seconds, default 120 |
 | `clear-data <pkg>` | `pm clear <pkg>` | wipes data **and** cache |
 | `clear-cache <pkg>` | `pm clear --cache-only <pkg>` | per-app cache; API 33+, `run-as` fallback |
 | `clear-cache --global` | `pm trim-caches 128G` | every app's cache, device-wide |

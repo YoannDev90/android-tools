@@ -4,7 +4,7 @@
 mod cmds;
 
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
@@ -113,6 +113,12 @@ enum Cmd {
 	Settings { package: String },
 	/// Open a deep link (`am start -a VIEW -d <uri>`).
 	Open { uri: String },
+	/// Wait until Android finishes booting (`sys.boot_completed`).
+	WaitBoot {
+		/// Give up after this many seconds.
+		#[arg(long, default_value_t = 120, value_parser = clap::value_parser!(u64).range(1..))]
+		timeout: u64,
+	},
 }
 
 impl Cmd {
@@ -128,7 +134,8 @@ impl Cmd {
 			Cmd::Install { .. }
 			| Cmd::InstallMultiple { .. }
 			| Cmd::Grant { .. }
-			| Cmd::Revoke { .. } => return None,
+			| Cmd::Revoke { .. }
+			| Cmd::WaitBoot { .. } => return None,
 		})
 	}
 
@@ -146,6 +153,7 @@ impl Cmd {
 			Cmd::InstallMultiple { apks, .. } => {
 				apks.first().and_then(|p| p.to_str()).unwrap_or_default()
 			}
+			Cmd::WaitBoot { .. } => "",
 		}
 	}
 
@@ -162,6 +170,7 @@ impl Cmd {
 			Cmd::Uninstall { .. } => "uninstall",
 			Cmd::Settings { .. } => "settings",
 			Cmd::Open { .. } => "open",
+			Cmd::WaitBoot { .. } => "wait-boot",
 		}
 	}
 
@@ -172,6 +181,7 @@ impl Cmd {
 			Cmd::InstallMultiple { apks, .. } => {
 				apks.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(",")
 			}
+			Cmd::WaitBoot { .. } => "-".into(),
 			_ => self.arg().to_string(),
 		}
 	}
@@ -271,6 +281,7 @@ fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
 		Cmd::Revoke { package, permission } => {
 			return change_permission(dev, "revoke", package, permission)
 		}
+		Cmd::WaitBoot { timeout } => return wait_boot(dev, Duration::from_secs(*timeout)),
 		_ => {}
 	}
 	if let Cmd::ClearCache { package, global } = cmd {
@@ -300,6 +311,27 @@ fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
 		Action::Open => format!("opened {arg}"),
 		Action::Restart => unreachable!(),
 	})
+}
+
+/// Poll the boot-complete properties. `adb wait-for-device` alone is not
+/// enough: it returns as soon as adbd answers, long before the framework is
+/// usable, and it can block forever when no device is attached.
+fn wait_boot(dev: &Adb, timeout: Duration) -> Result<String> {
+	let started = Instant::now();
+	loop {
+		for prop in ["sys.boot_completed", "dev.bootcomplete"] {
+			if dev
+				.shell_timeout(&["getprop", prop], Duration::from_secs(2))
+				.is_ok_and(|value| value.trim() == "1")
+			{
+				return Ok(format!("boot completed after {:.1}s", started.elapsed().as_secs_f64()));
+			}
+		}
+		if started.elapsed() >= timeout {
+			bail!("device did not finish booting within {}s", timeout.as_secs());
+		}
+		std::thread::sleep(Duration::from_millis(500));
+	}
 }
 
 /// `adb install` / `adb install-multiple` argv. Host-side paths stay as
