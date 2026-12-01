@@ -82,6 +82,9 @@ fn run(cli: &Cli) -> Result<i32> {
 			std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
 		(xml, cli.density.unwrap_or(160))
 	};
+	if density == 0 {
+		bail!("--density must be greater than 0 dpi");
+	}
 
 	let nodes = adbkit::hierarchy::parse_hierarchy(&xml);
 	let opts = Opts { min_touch: cli.min_touch, density };
