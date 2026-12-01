@@ -4,7 +4,7 @@
 # Regenerate once the release tag is pushed: python3 scripts/make_pkgbuild.py
 
 pkgname=devstate
-pkgver=0.1.0
+pkgver=1.0.0
 pkgrel=1
 pkgdesc='Snapshot a connected Android device — build, battery, memory, storage, screen and foreground app'
 arch=('x86_64' 'aarch64')
@@ -17,7 +17,7 @@ options=(!lto)
 depends=('android-tools')
 makedepends=('rust')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/YoannDev90/android-tools/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('e377b2dd6f3ff7b12834fdca1fcca3407ba75ccfa84c08dad6436e0283b81c84')
+sha256sums=('f6a32d5f225b32f53785489ad73037b8d1d430a76650a6832d14d5d9af3e65a2')
 
 # The tarball is the whole workspace: path dependencies (adbkit, svg2vd) live
 # in sibling directories, so cargo runs from the workspace root and builds
