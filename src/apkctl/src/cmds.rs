@@ -9,6 +9,8 @@
 
 use anyhow::{bail, Result};
 
+use adbkit::check_package;
+
 /// The lifecycle actions. `Open` is the one carrying a URI instead of a
 /// package name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,19 +72,6 @@ pub fn argv(action: Action, arg: &str) -> Result<Vec<String>> {
 /// `am start -n <component>` for a launcher activity resolved at run time.
 pub fn start_argv(component: &str) -> Vec<String> {
 	["am", "start", "-n", component].iter().map(|s| s.to_string()).collect()
-}
-
-/// Package names `pm`/`am` can carry: the Android package charset, and
-/// nothing a shell would read as syntax — no leading `-` either, so the
-/// name can never look like a flag to `pm`.
-pub fn check_package(pkg: &str) -> Result<()> {
-	let ok = !pkg.is_empty()
-		&& !pkg.starts_with('-')
-		&& pkg.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
-	if !ok {
-		bail!("not a package name: {pkg:?}");
-	}
-	Ok(())
 }
 
 /// A deep link as the device shell must see it: single-quoted, so `&`

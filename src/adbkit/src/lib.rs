@@ -50,6 +50,34 @@ pub fn parse_devices(stdout: &str) -> Vec<String> {
 	devices
 }
 
+/// Package names `pm`/`am` can carry: the Android package charset, and
+/// nothing a shell would read as syntax — no leading `-` either, so the
+/// name can never look like a flag to `pm`.
+pub fn check_package(pkg: &str) -> Result<()> {
+	let ok = !pkg.is_empty()
+		&& !pkg.starts_with('-')
+		&& pkg.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+	if !ok {
+		bail!("not a package name: {pkg:?}");
+	}
+	Ok(())
+}
+
+/// A `pkg/activity` component `am start -n` can carry safely.
+pub fn check_component(component: &str) -> Result<()> {
+	let Some((pkg, activity)) = component.split_once('/') else {
+		bail!("not a component: {component:?}");
+	};
+	check_package(pkg)?;
+	let ok = !activity.is_empty()
+		&& !activity.starts_with('-')
+		&& activity.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '$'));
+	if !ok {
+		bail!("not an activity in component: {component:?}");
+	}
+	Ok(())
+}
+
 /// A handle on one device: every command goes through `-s <serial>`.
 pub struct Adb {
 	serial: String,
@@ -310,6 +338,25 @@ mod tests {
 	fn wm_density_unrecognized_is_none() {
 		assert_eq!(parse_wm_density("no device"), None);
 		assert_eq!(parse_wm_density(""), None);
+	}
+
+	#[test]
+	fn check_package_accepts_android_names_and_rejects_shell_syntax() {
+		for ok in ["com.foo", "com.foo.debug", "a_b-c.d"] {
+			assert!(check_package(ok).is_ok(), "{ok}");
+		}
+		for bad in ["", "-n", "com.foo;reboot", "com.foo bar", "com/foo", "com.foo$(id)"] {
+			assert!(check_package(bad).is_err(), "{bad}");
+		}
+	}
+
+	#[test]
+	fn check_component_validates_both_halves() {
+		assert!(check_component("com.foo/.Main").is_ok());
+		assert!(check_component("com.foo/com.foo.Main$Inner").is_ok());
+		for bad in ["com.foo", "com.foo/", "/.Main", "com.foo/-bad", "com.foo/bad;rm"] {
+			assert!(check_component(bad).is_err(), "{bad}");
+		}
 	}
 
 	// `sh`-driven tests of the timeout core: they exercise the exact code path

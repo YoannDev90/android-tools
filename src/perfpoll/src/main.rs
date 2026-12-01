@@ -78,6 +78,9 @@ fn main() {
 }
 
 fn run(cli: &Cli) -> Result<()> {
+	for pkg in &cli.packages {
+		adbkit::check_package(pkg)?;
+	}
 	let serial = pick_serial(cli.serial.as_deref())?;
 	let dev = Adb::new(&serial);
 	let interval = Duration::from_millis(cli.interval_ms.max(50));

@@ -12,6 +12,7 @@ use crate::parse::{parse_threadtime, Record};
 
 /// Resolve the actual package name: try `pkg`, then `pkg.debug`.
 pub fn resolve_package(serial: &str, pkg: &str) -> Result<String> {
+	adbkit::check_package(pkg)?;
 	let adb = Adb::new(serial);
 	for candidate in [pkg.to_string(), format!("{pkg}.debug")] {
 		if let Some(out) = adb.shell_opt(&["pm", "path", &candidate]) {
