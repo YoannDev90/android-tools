@@ -353,10 +353,13 @@ function Install-Tool([string]$Tool) {
     }
 
     $sha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-    $remote = ''
     $remoteText = Get-Text "$url.sha256"
-    if ($remoteText) { $remote = (($remoteText -split '\s+')[0]).ToLower() }
-    if ($remote -and $remote -ne $sha) {
+    if (-not $remoteText) {
+        Write-Warn "no published checksum for $asset — refusing to install unverified"
+        return $false
+    }
+    $remote = (($remoteText -split '\s+')[0]).ToLower()
+    if ($remote -ne $sha) {
         Write-Warn "checksum mismatch for $asset (expected $remote, got $sha)"
         return $false
     }
