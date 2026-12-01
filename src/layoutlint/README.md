@@ -31,7 +31,7 @@ layoutlint --xml dump.xml --min-touch 44     # stricter than 48 dp
 layoutlint --device --warn-only              # report but never fail
 ```
 
-Dump a screen first with `uitool dump -o dump.xml`, or run
+Dump a screen first with `uitool dump --xml dump.xml`, or run
 `layoutlint --device` directly. `-s, --serial` selects a device; with
 exactly one connected it is picked automatically.
 

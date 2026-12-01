@@ -26,6 +26,7 @@ cargo install --path uitool
 ```bash
 uitool wake                                  # wake + dismiss keyguard + collapse status bar
 uitool dump                                  # text [bounds] * per labeled node
+uitool dump --xml dump.xml                   # also save raw XML for layoutlint
 uitool find "Settings"                       # matching nodes (bounds + center), exit 1 if none
 uitool find "Settings" --clickable           # clickable matches only
 uitool wait "Aperçu" -t 20                  # poll until the node appears
@@ -52,7 +53,7 @@ connected it is picked automatically.
 | Command | Arguments | Description |
 |---------|-----------|-------------|
 | `wake` | — | Wake + dismiss keyguard + collapse status bar |
-| `dump` | — | One line per labeled node: `text [x1,y1,x2,y2]` (`*` = clickable) |
+| `dump` | `[--xml <path>]` | One line per labeled node: `text [x1,y1,x2,y2]` (`*` = clickable); `--xml` also writes the raw hierarchy for `layoutlint --xml` |
 | `find` | `<query> [--clickable]` | Case-insensitive substring on text/content-desc. Prints `[bounds] cx= cy= clickable=`; **exit 1 if no match** |
 | `wait` | `<query> [-t/--timeout <secs>]` | Poll the dump until a match (default 10 s), print its bounds |
 | `tap` | `<x> <y>` or `<label>` `[-d/--duration <ms>]` | Tap by coordinates, or by label (center of best match). `0` (default) = quick tap, `>0` holds the press |

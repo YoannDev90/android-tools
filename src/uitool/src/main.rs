@@ -30,7 +30,11 @@ enum Cmd {
 	/// Wake + dismiss keyguard + collapse status bar.
 	Wake,
 	/// Dump UI hierarchy: one line per labeled node (`text [bounds]`).
-	Dump,
+	Dump {
+		/// Also write the raw hierarchy XML here (for `layoutlint --xml`).
+		#[arg(long, value_name = "PATH")]
+		xml: Option<PathBuf>,
+	},
 	/// Find nodes matching text/content-desc (case-insensitive substring). Exit 1 if none.
 	Find {
 		/// Substring to search.
@@ -115,8 +119,12 @@ fn main() -> Result<()> {
 			adb::wake(&dev)?;
 			println!("ok");
 		}
-		Cmd::Dump => {
+		Cmd::Dump { xml: xml_path } => {
 			let xml = ui::dump(&dev)?;
+			if let Some(path) = &xml_path {
+				std::fs::write(path, &xml).with_context(|| format!("write {}", path.display()))?;
+				eprintln!("wrote {}", path.display());
+			}
 			let nodes = ui::parse_hierarchy_checked(&xml)?;
 			// write! so `| head` exits 0 instead of panicking on SIGPIPE.
 			let mut out = std::io::stdout().lock();
