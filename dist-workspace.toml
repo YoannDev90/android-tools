@@ -20,8 +20,10 @@ targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-apple-d
 installers = ["shell", "powershell"]
 # A GitHub repo to push Homebrew formulas to
 tap = "YoannDev90/homebrew-tap"
-# Publish jobs to run in CI
-publish-jobs = ["homebrew"]
+# Homebrew is published by .github/workflows/homebrew.yml: cargo-dist puts the
+# full release plan in the job environment, which exceeds the 128 KiB Linux
+# limit for a single env var once the workspace has this many tools.
+publish-jobs = []
 # Which actions to run on pull requests
 pr-run-mode = "plan"
 # CI backends to support
