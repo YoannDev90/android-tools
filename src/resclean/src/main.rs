@@ -117,12 +117,7 @@ fn apply_baseline(report: &mut Report, path: &Path) -> Result<usize> {
 fn print_text(report: &Report, baselined: usize) {
 	if report.total() == 0 {
 		if baselined > 0 {
-			println!(
-				"clean — {} new dead resource{} ({} baselined)",
-				report.defs,
-				if baselined == 1 { "" } else { "s" },
-				baselined
-			);
+			println!("clean — no new dead resources ({baselined} baselined)");
 		} else {
 			println!("clean — {} resources defined, all referenced", report.defs);
 		}
