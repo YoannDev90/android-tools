@@ -57,11 +57,15 @@ Replace `apkctl` with any tool from the table above. See
 
 ```bash
 cargo build --release
-cargo test --workspace
+cargo test --workspace --locked
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
 
+
+## Reference
+
+- [Exit codes and JSON output](docs/reference.md)
 
 ## License
 

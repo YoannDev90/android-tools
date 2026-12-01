@@ -28,18 +28,18 @@ packaging/arch/    # Arch PKGBUILDs
 .github/workflows # ci.yml, stats.yml
 ```
 
-Generated files (do not hand-edit): `index.json`, `README.md`, `stats.json`. They are produced by `scripts/generate_index.py`, `generate_readme.py`, `generate_stats.py` from `.METADATA.toml`. CI fails if they are stale.
+Generated files (do not hand-edit): `index.json`, `README.md`, `stats.json`, `install/install.sh`, `install/install.ps1`. They are produced by `scripts/generate_index.py`, `generate_readme.py`, `generate_stats.py`, `generate_installs.py` from `.METADATA.toml` and `install/src/`. CI fails if they are stale.
 
 ## Build, test, lint
 
 ```bash
 cargo build --release
-cargo test --workspace
+cargo test --workspace --locked
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
 
-Run from repo root. `cargo test --workspace` covers all crates including `resclean` integration tests (fixtures in `src/resclean/tests/fixtures`).
+Run from repo root. `cargo test --workspace --locked` covers all crates including `resclean` integration tests (fixtures in `src/resclean/tests/fixtures`).
 
 ## Conventions
 
@@ -47,7 +47,7 @@ Run from repo root. `cargo test --workspace` covers all crates including `rescle
 - Clippy must pass with `-D warnings` (no warnings allowed).
 - Each crate folder carries its own `LICENSE` and `README.md`.
 - Tool metadata (description, tags, requirements, dependencies) lives in `src/<crate>/.METADATA.toml`, not in README. Edit there, then regenerate.
-- Keep generated files in sync: after touching `.METADATA.toml` or sources affecting index, run the generators and commit their output.
+- Keep generated files in sync: after touching `.METADATA.toml`, `install/src/`, or sources affecting index, run the generators and commit their output.
 
 ## Adding / modifying a tool
 

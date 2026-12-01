@@ -58,7 +58,7 @@ work with the same flag. With several devices attached, pass `-s <serial>`.
 
 - **TUI** (default on a TTY): interactive view, mouse scroll supported.
 - **`--plain`**: colored line output for terminals/pipes.
-- **`--json`**: JSONL, one record per line (`epoch_ms`, `time`, `pid`, `tid`, `level`, `tag`, `msg`) — for `jq`, `grep`, log shippers.
+- **`--json`**: JSONL, one record per line (`ts`, `ts_ms`, `time`, `pid`, `tid`, `level`, `tag`, `msg`) — for `jq`, `grep`, log shippers. See [the reference](../../docs/reference.md#logstream---json) for the exact shape.
 - Any mode can mirror to a file with `-o`.
 
 ### TUI keys

@@ -53,3 +53,7 @@ jobs:
               sys.exit(1)
           print("index.json metadata up to date")
           EOF
+      - name: Regenerate installer bundle
+        run: python3 scripts/generate_installs.py
+      - name: installers are generated — fail when stale
+        run: git diff --exit-code -- install/
