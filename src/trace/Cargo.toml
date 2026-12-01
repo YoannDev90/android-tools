@@ -11,6 +11,6 @@ name = "trace"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { path = "../adbkit" }
+adbkit = { version = "1.0.0", path = "../adbkit" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
