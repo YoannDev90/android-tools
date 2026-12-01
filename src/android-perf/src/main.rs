@@ -1,6 +1,7 @@
 //! `perf` — Android app performance over adb: sample live metrics or
 //! benchmark cold/warm starts.
 
+mod compare;
 mod sample;
 mod start;
 
@@ -27,16 +28,23 @@ enum Command {
 	Sample(sample::SampleArgs),
 	/// Benchmark cold/warm app starts with `am start -W`.
 	Start(start::StartArgs),
+	/// Compare two JSON reports and fail on a regression.
+	Compare(compare::CompareArgs),
 }
 
 fn main() {
 	let cli = Cli::parse();
 	let result = match cli.cmd {
-		Command::Sample(args) => sample::run(&args, cli.serial.as_deref()),
-		Command::Start(args) => start::run(&args, cli.serial.as_deref()),
+		Command::Sample(args) => sample::run(&args, cli.serial.as_deref()).map(|()| false),
+		Command::Start(args) => start::run(&args, cli.serial.as_deref()).map(|()| false),
+		Command::Compare(args) => compare::run(&args),
 	};
-	if let Err(e) = result {
-		eprintln!("perf: {e:#}");
-		std::process::exit(2);
+	match result {
+		Ok(false) => {}
+		Ok(true) => std::process::exit(1),
+		Err(e) => {
+			eprintln!("perf: {e:#}");
+			std::process::exit(2);
+		}
 	}
 }

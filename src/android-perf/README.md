@@ -9,7 +9,7 @@ App performance over `adb` — two workflows in one binary:
 
 Both use a single `-s, --serial` flag, validate package/component names before
 touching the device, and emit either human-readable text or machine-readable
-JSON.
+JSON. **`perf compare`** turns two JSON reports into a regression gate.
 
 ## Requirements
 
@@ -121,22 +121,45 @@ total   n=2  min 842  median 871.0  mean 871.0  max 900  ms  (stddev 41.0)
 
 Skipped runs are listed separately and excluded from `n` and the stats.
 
+## `perf compare`
+
+```bash
+perf start -p com.example.myapp --json > baseline.json
+perf start -p com.example.myapp --json > current.json
+perf compare baseline.json current.json                    # mean, 5% gate
+perf compare baseline.json current.json --metric median --max-regression-pct 10
+perf compare base.json cur.json --json                     # machine-readable report
+```
+
+`perf start --json` reports are compared on one start metric (`--metric
+min|median|mean|max`, default `mean`, in ms). `perf sample --json` reports are
+compared per app on `avg_cpu_pct`, `max_pss_kb`, `mah_drained`, `avg_fps` and
+`jank_pct`; app names must match. A higher `avg_fps` is an improvement, every
+other metric is lower-is-better. The command exits `1` when any metric regresses
+past `--max-regression-pct` (default `5`).
+
+```text
+start                            mean           1000.000 -> 1100.000   +10.0%  REGRESSED
+regression over 5% threshold
+```
+
 ## Exit codes
 
 | Code | Meaning |
 |------|---------|
-| `0` | Subcommand completed |
+| `0` | Subcommand completed (or no regression) |
+| `1` | `perf compare` found a regression |
 | `2` | Error (bad arguments, no device, package not installed, `adb` failure…) |
 
 ## Development
 
 ```bash
-cargo test          # 50 unit/CLI tests, no device needed
+cargo test          # unit/CLI tests, no device needed
 cargo clippy
 cargo build --release
 ```
 
-Source layout: `main.rs` (global CLI), `sample/` (`mod.rs` loop, `parse.rs`,
+Source layout: `main.rs` (global CLI), `compare.rs`, `sample/` (`mod.rs` loop, `parse.rs`,
 `output.rs`), `start/` (`mod.rs`, `parse.rs`, `run.rs`, `stats.rs`,
 `output.rs`). The measurement/sampling loops need a live device; parser,
 statistics, CSV/JSON and CLI contract tests run without one.

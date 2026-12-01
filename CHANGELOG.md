@@ -8,11 +8,13 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `perf compare`: regression gate over `perf start`/`perf sample` JSON,
+  with a configurable percentage threshold and JSON output.
 - `uitest`: record raw touchscreen events with `getevent -t`, save a JSON
   flow, and replay it with `sendevent`; `--dry-run` and `--scale` included.
 - `devstate`: one-shot read-only device snapshot (build, battery, memory,
   storage, screen, foreground app, thermal state) with `--json` and `--all`.
-- `apkctl install`, `install-multiple`, `grant`, and `revoke`; install
+- `apkctl install`, `install-multiple`, `grant`, `revoke`, and `wait-boot`; install
   supports reinstall, downgrade, grant-all, test-only, and per-user flags.
 - `apkctl --json`: one report for the whole run, with per-device `detail`
   or `error` fields.

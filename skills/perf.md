@@ -16,6 +16,10 @@ App performance over `adb` — two workflows in one command: live sampling and s
 ## Common commands
 
 ```bash
+perf compare baseline.json current.json --max-regression-pct 5
+```
+
+```bash
 perf sample -p com.example.app                      # 30 s of 1 s ticks, CSV to stdout
 perf sample -p com.foo -p com.bar -i 500 -d 60      # two apps, 500 ms interval
 perf sample -p com.foo -o perf.csv                  # CSV file, summary to stdout
