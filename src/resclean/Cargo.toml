@@ -5,7 +5,6 @@ edition = "2021"
 description = "Dead res/ resource detector for Android projects — CI gate"
 license = "MIT"
 repository.workspace = true
-homepage.workspace = true
 
 [[bin]]
 name = "resclean"

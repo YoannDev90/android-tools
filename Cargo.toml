@@ -4,7 +4,6 @@ members = ["src/adbkit", "src/apkctl", "src/assetgen", "src/dp2px", "src/iconkit
 
 [workspace.package]
 repository = "https://github.com/YoannDev90/android-tools"
-homepage = "https://github.com/YoannDev90/android-tools"
 
 [profile.release]
 lto = true
