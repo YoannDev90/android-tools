@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use adbkit::Adb;
 
-use crate::parse::parse_start_output;
+use crate::start::parse::parse_start_output;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {

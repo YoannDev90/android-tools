@@ -6,8 +6,8 @@ use std::path::Path;
 use anyhow::Result;
 use serde::Serialize;
 
-use crate::run::{Mode, Outcome};
-use crate::stats::Stats;
+use crate::start::run::{Mode, Outcome};
+use crate::start::stats::Stats;
 
 #[derive(Serialize)]
 struct Report<'a> {
@@ -17,7 +17,7 @@ struct Report<'a> {
 	requested_runs: u32,
 	skipped: usize,
 	stats: &'a Stats,
-	runs: &'a [crate::run::Sample],
+	runs: &'a [crate::start::run::Sample],
 }
 
 pub fn print_json(
@@ -107,7 +107,7 @@ pub fn write_csv(path: &Path, mode: Mode, outcome: &Outcome) -> Result<()> {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::run::Sample;
+	use crate::start::run::Sample;
 
 	fn outcome() -> Outcome {
 		Outcome {
@@ -134,12 +134,12 @@ mod tests {
 	}
 
 	fn stats() -> Stats {
-		crate::stats::summarize(&[842, 900]).unwrap()
+		crate::start::stats::summarize(&[842, 900]).unwrap()
 	}
 
 	#[test]
 	fn csv_has_header_one_row_per_run_and_no_separator_scares() {
-		let dir = std::env::temp_dir().join(format!("startperf-csv-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("perf-start-csv-{}", std::process::id()));
 		std::fs::create_dir_all(&dir).unwrap();
 		let path = dir.join("runs.csv");
 		write_csv(&path, Mode::Cold, &outcome()).unwrap();
@@ -155,7 +155,7 @@ mod tests {
 
 	#[test]
 	fn csv_for_empty_outcome_is_header_only() {
-		let dir = std::env::temp_dir().join(format!("startperf-csv0-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("perf-start-csv0-{}", std::process::id()));
 		std::fs::create_dir_all(&dir).unwrap();
 		let path = dir.join("runs.csv");
 		write_csv(&path, Mode::Warm, &Outcome::default()).unwrap();

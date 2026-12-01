@@ -1,0 +1,21 @@
+[package]
+name = "android-perf"
+version = "0.1.0"
+edition = "2021"
+description = "App performance over adb — perf samples live CPU/RAM/battery/FPS and benchmarks cold/warm starts"
+license = "MIT"
+
+[metadata]
+long_description = "Two performance workflows over adb. `perf sample` polls one or more apps on a fixed interval and streams CPU share (/proc deltas), RAM (dumpsys meminfo PSS), battery (global level plus per-app mAh deltas) and frame stats (gfxinfo Total/Janky deltas) to CSV or one JSON document with per-app summaries. `perf start` runs `am start -W` N times, parses the framework-reported TotalTime/WaitTime/ThisTime, skips launches Android admits it did not really perform, and reports min/median/mean/max/stddev as a table, JSON or CSV."
+readme = "src/android-perf/README.md"
+license_file = "src/android-perf/LICENSE"
+manifest = "src/android-perf/Cargo.toml"
+entrypoint = "src/android-perf/src/main.rs"
+binary = "perf"
+category = "performance"
+tags = ["android", "performance", "battery", "fps", "profiling", "benchmark", "startup", "adb", "cli"]
+requires = { adb = "Android SDK platform-tools in PATH", installed_package = true }
+features = ["`perf sample`: multi-package sampling (-p repeatable), CPU% from /proc deltas, RAM PSS, battery mAh deltas and gfxinfo FPS/jank rates", "Streamed CSV flushed per row (Ctrl+C-safe) or one JSON document with per-app summaries", "`perf start`: cold/warm launch benchmark with min/median/mean/max/stddev over successful runs", "Runs Android admits it did not launch (brought to front in cold mode, top-most instance anywhere) are skipped and excluded from the stats", "JSON report and spreadsheet-ready CSV for both subcommands", "Launcher activity resolved automatically via adbkit (or pass --component); one global --serial flag"]
+dependencies = { adbkit = "path", anyhow = "1", clap = "4", serde = "1", serde_json = "1" }
+tests = true
+source = { files = ["main.rs", "sample/mod.rs", "sample/parse.rs", "sample/output.rs", "start/mod.rs", "start/parse.rs", "start/run.rs", "start/stats.rs", "start/output.rs"] }

@@ -46,7 +46,7 @@ RELEASE_URL="https://github.com/$REPO/releases/latest/download"
 # Kept in sync with index.json by hand: used when the catalog cannot be fetched
 # (offline run, no python3/jq to parse it). Library crates stay out — they ship
 # no binary.
-FALLBACK_TOOLS="apkctl assetgen dp2px iconkit layoutlint logstream perfpoll resclean scenediff startperf svg2vd uitool"
+FALLBACK_TOOLS="apkctl assetgen dp2px iconkit layoutlint logstream android-perf resclean scenediff svg2vd uitool"
 
 BIN_DIR="${ANDROID_TOOLS_BIN:-$HOME/.local/bin}"
 STATE_DIR="${ANDROID_TOOLS_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/android-tools}"
@@ -57,6 +57,7 @@ TARGET=""
 TMP_ROOT=""
 
 TOOLS=()
+BINS=()
 DESCS=()
 LATEST_VERSION=""
 

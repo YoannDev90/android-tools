@@ -26,8 +26,8 @@ For every tool (all of them, in lockstep — one version across the workspace):
    match the crate versions or `publish-crates.yml` fails loudly:
 
    ```bash
-   for c in adbkit apkctl assetgen dp2px layoutlint logstream perfpoll \
-            resclean scenediff startperf svg2vd uitool; do
+   for c in adbkit apkctl assetgen dp2px iconkit layoutlint logstream \
+            android-perf resclean scenediff svg2vd uitool; do
      sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/$c/Cargo.toml
    done
    ```
@@ -120,7 +120,8 @@ winget install YoannDev90.apkctl
 ## Notes
 
 - **crates.io names are permanent.** `appctl` and `dpx` were taken, hence
-  `apkctl` and `dp2px`; the binaries keep those names.
+  `apkctl` and `dp2px`; the binaries keep those names. `perf` was already
+  taken, so the package is `android-perf` and the installed binary is `perf`.
 - The Linux binaries are linked against **musl**, statically: one binary runs
   on Debian, Ubuntu, Alpine, Fedora, Arch… without rebuilds.
 - `pr-run-mode = "plan"` in `dist-workspace.toml` makes PRs run `dist plan`, so

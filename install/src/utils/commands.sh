@@ -10,7 +10,7 @@ resolve_names() {
 		if ! known_tool "$name"; then
 			die "unknown tool: $name (known: $FALLBACK_TOOLS)"
 		fi
-		TARGETS[${#TARGETS[@]}]="$name"
+		TARGETS[${#TARGETS[@]}]="$(tool_id "$name")"
 	done
 }
 
@@ -152,8 +152,10 @@ cmd_uninstall() {
 
 	local t
 	for t in ${TARGETS[@]+"${TARGETS[@]}"}; do
-		if [ -e "$BIN_DIR/$t" ]; then
-			rm -f "$BIN_DIR/$t"
+		local bin
+		bin="$(tool_bin "$t")"
+		if [ -e "$BIN_DIR/$bin" ]; then
+			rm -f "$BIN_DIR/$bin"
 			drop_state "$t"
 			ok "$t removed"
 		else

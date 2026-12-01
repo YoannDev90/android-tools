@@ -7,7 +7,7 @@ can rely on them today.
 
 ### Structured tools
 
-`assetgen`, `iconkit`, `layoutlint`, `perfpoll`, `resclean`, `scenediff`.
+`assetgen`, `iconkit`, `layoutlint`, `perf`, `resclean`, `scenediff`.
 
 | Code | Meaning |
 |------|---------|
@@ -20,7 +20,7 @@ to `0`; it never changes `2`.
 
 ### Anyhow tools
 
-`apkctl`, `dp2px`, `logstream`, `startperf`, `svg2vd`, `uitool`.
+`apkctl`, `dp2px`, `logstream`, `svg2vd`, `uitool`.
 
 These return `1` for any failure. There is no separate `2`, so an
 expected “no match” (`uitool find`, `uitool wait`) and a runtime error
@@ -63,9 +63,9 @@ suffix), `ts_ms` is the parsed epoch in milliseconds, `time` is the raw
 `HH:MM:SS.mmm`, `level` is one of `verbose debug info warn error fatal`,
 and `tag`/`msg` are the parsed fields.
 
-### `perfpoll --json`
+### `perf sample --json`
 
-One document at the end of the run.
+One document at the end of a `perf sample` run.
 
 ```json
 {
@@ -106,6 +106,40 @@ One document at the end of the run.
 
 `null` means “not available for that tick”, never a fabricated zero.
 `interval_ms` is the effective interval after the 50 ms clamp.
+
+### `perf start --json`
+
+```json
+{
+  "mode": "cold",
+  "package": "com.example.app",
+  "component": "com.example.app/.MainActivity",
+  "requested_runs": 3,
+  "skipped": 1,
+  "stats": {
+    "n": 2,
+    "min": 842,
+    "median": 871.0,
+    "mean": 871.0,
+    "max": 900,
+    "stddev": 41.0
+  },
+  "runs": [
+    {
+      "run": 1,
+      "total_ms": 842,
+      "wait_ms": 852,
+      "this_ms": null,
+      "launch_state": "COLD",
+      "brought_to_front": false
+    }
+  ]
+}
+```
+
+`skipped` counts runs excluded from the stats; `runs` holds only measured
+runs. `wait_ms`, `this_ms`, and `launch_state` are `null` when the release
+did not report them.
 
 ### `scenediff --json`
 
@@ -169,39 +203,6 @@ One document at the end of the run.
 `dead` maps resource kind to sorted resource names. `failed` follows the
 exit contract and is `false` under `--warn-only`.
 
-### `startperf --json`
-
-```json
-{
-  "mode": "cold",
-  "package": "com.example.app",
-  "component": "com.example.app/.MainActivity",
-  "requested_runs": 3,
-  "skipped": 1,
-  "stats": {
-    "n": 2,
-    "min": 842,
-    "median": 871.0,
-    "mean": 871.0,
-    "max": 900,
-    "stddev": 41.0
-  },
-  "runs": [
-    {
-      "run": 1,
-      "total_ms": 842,
-      "wait_ms": 852,
-      "this_ms": null,
-      "launch_state": "COLD",
-      "brought_to_front": false
-    }
-  ]
-}
-```
-
-`skipped` counts runs excluded from the stats; `runs` holds only measured
-runs. `wait_ms`, `this_ms`, and `launch_state` are `null` when the release
-did not report them.
 
 ### `apkctl --json`
 

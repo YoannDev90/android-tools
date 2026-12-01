@@ -1,13 +1,13 @@
 [package]
-name = "startperf"
+name = "android-perf"
 version = "0.1.0"
 edition = "2021"
-description = "App cold/warm start benchmark over adb"
+description = "App performance over adb — perf samples live CPU/RAM/battery/FPS and benchmarks cold/warm starts"
 license = "MIT"
 repository.workspace = true
 
 [[bin]]
-name = "startperf"
+name = "perf"
 path = "src/main.rs"
 
 [dependencies]

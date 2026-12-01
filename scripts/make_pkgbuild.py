@@ -70,7 +70,7 @@ check() {
 
 package() {
   cd "$srcdir/@REPO_NAME@-$pkgver"
-  install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm755 "target/release/@BIN@" "$pkgdir/usr/bin/@BIN@"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "src/$pkgname/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }
@@ -99,6 +99,7 @@ def tag_sha256(version):
 
 
 def render(tool, version, sha256):
+    binary = tool.get("binary", tool["name"])
     depends = ""
     if ADB_DEPENDENT in tool.get("dependencies", {}):
         # adb is the external program these tools shell out to.
@@ -112,6 +113,7 @@ def render(tool, version, sha256):
         .replace("@REPO_NAME@", REPO.split("/")[1])
         .replace("@DEPENDS@", depends)
         .replace("@SHA256@", sha256)
+        .replace("@BIN@", binary)
     )
 
 

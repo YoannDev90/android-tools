@@ -15,7 +15,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for build commands and code-generation wo
 A Rust workspace of adb-based CLI tools for Android development. Each tool is its own crate under `src/`. `adbkit` is a shared library crate of adb helpers; the rest are binaries.
 
 - Language: Rust (stable, verified rustc 1.99)
-- Workspace: `Cargo.toml` at repo root, resolver 2, 13 members
+- Workspace: `Cargo.toml` at repo root, resolver 2, 12 members
 - External requirement: `adb` (Android SDK platform-tools) on PATH, plus a connected device/emulator for device-touching tools
 - License: MIT (root + per-crate)
 
@@ -46,7 +46,7 @@ Run from repo root. `cargo test --workspace --locked` covers all crates includin
 - Formatting: `rustfmt.toml` at root; run `cargo fmt --all` before committing.
 - Clippy must pass with `-D warnings` (no warnings allowed).
 - Each crate folder carries its own `LICENSE` and `README.md`.
-- Tool metadata (description, tags, requirements, dependencies) lives in `src/<crate>/.METADATA.toml`, not in README. Edit there, then regenerate.
+- Tool metadata (description, tags, requirements, dependencies) lives in `src/<crate>/.METADATA.toml`, not in README. Edit there, then regenerate. Set `binary = "<name>"` when the installed command differs from the crate id (for example `android-perf` installs `perf`); installers and PKGBUILDs key off that field.
 - Keep generated files in sync: after touching `.METADATA.toml`, `install/src/`, or sources affecting index, run the generators and commit their output.
 
 ## Adding / modifying a tool

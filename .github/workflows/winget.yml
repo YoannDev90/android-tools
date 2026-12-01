@@ -44,10 +44,9 @@ jobs:
           - iconkit
           - layoutlint
           - logstream
-          - perfpoll
+          - android-perf
           - resclean
           - scenediff
-          - startperf
           - svg2vd
           - uitool
     steps:

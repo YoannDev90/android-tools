@@ -101,19 +101,20 @@ print(d.get("version", ""))
 for t in d.get("tools", []):
     if t.get("category") == "library":
         continue
-    print("%s\t%s" % (t["id"], t.get("description", "").replace("\t", " ")))
+    print("%s\t%s\t%s" % (t["id"], t.get("binary") or t["id"], t.get("description", "").replace("\t", " ")))
 ' 2>/dev/null)" || return 1
 	elif have jq; then
-		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library") | [.id, (.description // "")] | @tsv)')" || return 1
+		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library") | [.id, (.binary // .id), (.description // "")] | @tsv)')" || return 1
 	else
 		return 1
 	fi
 	[ -n "$out" ] || return 1
 	LATEST_VERSION="$(printf '%s\n' "$out" | sed -n '1p')"
-	while IFS=$'\t' read -r id desc; do
-		[ -n "$id" ] || continue
-		TOOLS[${#TOOLS[@]}]="$id"
-		DESCS[${#DESCS[@]}]="$desc"
+	while IFS=$'	' read -r id bin desc; do
+                [ -n "$id" ] || continue
+                TOOLS[${#TOOLS[@]}]="$id"
+                BINS[${#BINS[@]}]="${bin:-$id}"
+                DESCS[${#DESCS[@]}]="$desc"
 	done <<<"$(printf '%s\n' "$out" | sed '1d')"
 	[ "${#TOOLS[@]}" -gt 0 ]
 }
@@ -127,6 +128,13 @@ version_from_redirect() {
 		sed -n 's|.*/tag/v\([0-9][0-9.]*\)$|\1|p'
 }
 
+fallback_binary() {
+        case "$1" in
+        android-perf) printf '%s' perf ;;
+        *) printf '%s' "$1" ;;
+        esac
+}
+
 load_catalog() {
 	local raw=""
 	raw="$(http_get "$INDEX_URL" 2>/dev/null || true)"
@@ -134,10 +142,12 @@ load_catalog() {
 		return 0
 	fi
 	TOOLS=()
+	BINS=()
 	DESCS=()
 	local t
 	for t in $FALLBACK_TOOLS; do
 		TOOLS[${#TOOLS[@]}]="$t"
+		BINS[${#BINS[@]}]="$(fallback_binary "$t")"
 		DESCS[${#DESCS[@]}]=""
 	done
 	LATEST_VERSION="$(version_from_redirect || true)"
@@ -218,14 +228,39 @@ drop_state() { # tool — forget one row, keeping the three arrays aligned
 	S_SHA=("${ns[@]+"${ns[@]}"}")
 	save_state
 }
-is_installed() { [ -x "$BIN_DIR/$1" ]; }
+tool_id() { # tool id or binary alias -> catalog id
+        local i=0
+        while [ "$i" -lt "${#TOOLS[@]}" ]; do
+                if [ "${TOOLS[$i]}" = "$1" ] || [ "${BINS[$i]}" = "$1" ]; then
+                        printf '%s' "${TOOLS[$i]}"
+                        return 0
+                fi
+                i=$((i + 1))
+        done
+        printf '%s' "$1"
+}
+
+tool_bin() { # tool id -> installed binary name
+        local i=0
+        while [ "$i" -lt "${#TOOLS[@]}" ]; do
+                if [ "${TOOLS[$i]}" = "$1" ]; then
+                        printf '%s' "${BINS[$i]:-$1}"
+                        return 0
+                fi
+                i=$((i + 1))
+        done
+        printf '%s' "$1"
+}
+
+is_installed() { [ -x "$BIN_DIR/$(tool_bin "$1")" ]; }
 
 known_tool() {
-	local t
-	for t in ${TOOLS[@]+"${TOOLS[@]}"}; do
-		if [ "$t" = "$1" ]; then
+	local i=0
+	while [ "$i" -lt "${#TOOLS[@]}" ]; do
+		if [ "${TOOLS[$i]}" = "$1" ] || [ "${BINS[$i]}" = "$1" ]; then
 			return 0
 		fi
+		i=$((i + 1))
 	done
 	return 1
 }
@@ -258,13 +293,14 @@ installed_list() {
 }
 
 installed_version() { # tool
-	local idx ver=""
+	local idx ver="" bin
 	idx="$(state_index "$1" || true)"
 	if [ -n "$idx" ]; then
 		ver="${S_VER[$idx]}"
 	fi
+	bin="$(tool_bin "$1")"
 	if [ -z "$ver" ] || [ "$ver" = "unknown" ]; then
-		ver="$("$BIN_DIR/$1" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9.]*\).*/\1/p' | sed -n '1p' || true)"
+		ver="$("$BIN_DIR/$bin" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9.]*\).*/\1/p' | sed -n '1p' || true)"
 	fi
 	printf '%s' "${ver:-unknown}"
 }
@@ -272,6 +308,8 @@ installed_version() { # tool
 # ------------------------------------------------------------ install/update
 install_tool() { # tool — non-zero when the tool could not be installed
 	local tool="$1"
+	local bin
+	bin="$(tool_bin "$tool")"
 	local asset="$tool-$TARGET.tar.xz"
 	local url="$RELEASE_URL/$asset"
 	local work="$TMP_ROOT/$tool"
@@ -310,43 +348,43 @@ install_tool() { # tool — non-zero when the tool could not be installed
 	fi
 
 	local src=""
-	if [ -f "$work/$tool-$TARGET/$tool" ]; then
-		src="$work/$tool-$TARGET/$tool"
+	if [ -f "$work/$tool-$TARGET/$bin" ]; then
+		src="$work/$tool-$TARGET/$bin"
 	else
-		src="$(find "$work" -type f -name "$tool" 2>/dev/null | sed -n '1p')"
+		src="$(find "$work" -type f -name "$bin" 2>/dev/null | sed -n '1p')"
 	fi
 	if [ -z "$src" ] || [ ! -f "$src" ]; then
-		warn "binary $tool not found inside $asset"
+		warn "binary $bin not found inside $asset"
 		return 1
 	fi
 
 	mkdir -p "$BIN_DIR"
 	if have install; then
-		install -m 0755 "$src" "$BIN_DIR/$tool"
+		install -m 0755 "$src" "$BIN_DIR/$bin"
 	else
-		cp "$src" "$BIN_DIR/$tool"
-		chmod 0755 "$BIN_DIR/$tool"
+		cp "$src" "$BIN_DIR/$bin"
+		chmod 0755 "$BIN_DIR/$bin"
 	fi
 
 	record_state "$tool" "${LATEST_VERSION:-unknown}" "$sha"
 
-	if ! "$BIN_DIR/$tool" --version >/dev/null 2>&1; then
-		warn "$tool is installed but '$tool --version' failed to run"
+	if ! "$BIN_DIR/$bin" --version >/dev/null 2>&1; then
+		warn "$bin is installed but '$bin --version' failed to run"
 	fi
 
-	# Best-effort: install the agent skill for this tool if available.
-	local skill_url="https://raw.githubusercontent.com/$REPO/main/skills/$tool.md"
-	local skill_tmp="$TMP_ROOT/$tool.skill.md"
+	# Best-effort: install the agent skill for this command if available.
+	local skill_url="https://raw.githubusercontent.com/$REPO/main/skills/$bin.md"
+	local skill_tmp="$TMP_ROOT/$bin.skill.md"
 	if http_fetch "$skill_url" "$skill_tmp" 2>/dev/null; then
 		local agents_home="${AGENTS_HOME:-$HOME/.agents}"
-		local canonical="$agents_home/skills/$tool"
+		local canonical="$agents_home/skills/$bin"
 		mkdir -p "$canonical"
 		cp "$skill_tmp" "$canonical/SKILL.md" 2>/dev/null || true
 		for agent in claude cursor codex gemini; do
 			local agent_dir="$HOME/.$agent"
 			[ -d "$agent_dir" ] || continue
 			mkdir -p "$agent_dir/skills"
-			local link="$agent_dir/skills/$tool"
+			local link="$agent_dir/skills/$bin"
 			[ -e "$link" ] && rm -rf "$link"
 			ln -s "$canonical" "$link" 2>/dev/null || true
 		done
@@ -514,7 +552,7 @@ selector() {
 				if known_tool "$tok"; then
 					i=0
 					while [ "$i" -lt "${#TOOLS[@]}" ]; do
-						if [ "${TOOLS[$i]}" = "$tok" ]; then
+						if [ "${TOOLS[$i]}" = "$tok" ] || [ "${BINS[$i]}" = "$tok" ]; then
 							sel_toggle "$i"
 						fi
 						i=$((i + 1))
@@ -562,7 +600,7 @@ resolve_names() {
 		if ! known_tool "$name"; then
 			die "unknown tool: $name (known: $FALLBACK_TOOLS)"
 		fi
-		TARGETS[${#TARGETS[@]}]="$name"
+		TARGETS[${#TARGETS[@]}]="$(tool_id "$name")"
 	done
 }
 
@@ -704,8 +742,10 @@ cmd_uninstall() {
 
 	local t
 	for t in ${TARGETS[@]+"${TARGETS[@]}"}; do
-		if [ -e "$BIN_DIR/$t" ]; then
-			rm -f "$BIN_DIR/$t"
+		local bin
+		bin="$(tool_bin "$t")"
+		if [ -e "$BIN_DIR/$bin" ]; then
+			rm -f "$BIN_DIR/$bin"
 			drop_state "$t"
 			ok "$t removed"
 		else
@@ -752,7 +792,7 @@ RELEASE_URL="https://github.com/$REPO/releases/latest/download"
 # Kept in sync with index.json by hand: used when the catalog cannot be fetched
 # (offline run, no python3/jq to parse it). Library crates stay out — they ship
 # no binary.
-FALLBACK_TOOLS="apkctl assetgen dp2px iconkit layoutlint logstream perfpoll resclean scenediff startperf svg2vd uitool"
+FALLBACK_TOOLS="apkctl assetgen dp2px iconkit layoutlint logstream android-perf resclean scenediff svg2vd uitool"
 
 BIN_DIR="${ANDROID_TOOLS_BIN:-$HOME/.local/bin}"
 STATE_DIR="${ANDROID_TOOLS_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/android-tools}"
@@ -763,6 +803,7 @@ TARGET=""
 TMP_ROOT=""
 
 TOOLS=()
+BINS=()
 DESCS=()
 LATEST_VERSION=""
 

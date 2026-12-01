@@ -1,12 +1,37 @@
 #!/usr/bin/env bash
-is_installed() { [ -x "$BIN_DIR/$1" ]; }
+tool_id() { # tool id or binary alias -> catalog id
+        local i=0
+        while [ "$i" -lt "${#TOOLS[@]}" ]; do
+                if [ "${TOOLS[$i]}" = "$1" ] || [ "${BINS[$i]}" = "$1" ]; then
+                        printf '%s' "${TOOLS[$i]}"
+                        return 0
+                fi
+                i=$((i + 1))
+        done
+        printf '%s' "$1"
+}
+
+tool_bin() { # tool id -> installed binary name
+        local i=0
+        while [ "$i" -lt "${#TOOLS[@]}" ]; do
+                if [ "${TOOLS[$i]}" = "$1" ]; then
+                        printf '%s' "${BINS[$i]:-$1}"
+                        return 0
+                fi
+                i=$((i + 1))
+        done
+        printf '%s' "$1"
+}
+
+is_installed() { [ -x "$BIN_DIR/$(tool_bin "$1")" ]; }
 
 known_tool() {
-	local t
-	for t in ${TOOLS[@]+"${TOOLS[@]}"}; do
-		if [ "$t" = "$1" ]; then
+	local i=0
+	while [ "$i" -lt "${#TOOLS[@]}" ]; do
+		if [ "${TOOLS[$i]}" = "$1" ] || [ "${BINS[$i]}" = "$1" ]; then
 			return 0
 		fi
+		i=$((i + 1))
 	done
 	return 1
 }
@@ -39,13 +64,14 @@ installed_list() {
 }
 
 installed_version() { # tool
-	local idx ver=""
+	local idx ver="" bin
 	idx="$(state_index "$1" || true)"
 	if [ -n "$idx" ]; then
 		ver="${S_VER[$idx]}"
 	fi
+	bin="$(tool_bin "$1")"
 	if [ -z "$ver" ] || [ "$ver" = "unknown" ]; then
-		ver="$("$BIN_DIR/$1" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9.]*\).*/\1/p' | sed -n '1p' || true)"
+		ver="$("$BIN_DIR/$bin" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9.]*\).*/\1/p' | sed -n '1p' || true)"
 	fi
 	printf '%s' "${ver:-unknown}"
 }

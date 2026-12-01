@@ -135,7 +135,7 @@ selector() {
 				if known_tool "$tok"; then
 					i=0
 					while [ "$i" -lt "${#TOOLS[@]}" ]; do
-						if [ "${TOOLS[$i]}" = "$tok" ]; then
+						if [ "${TOOLS[$i]}" = "$tok" ] || [ "${BINS[$i]}" = "$tok" ]; then
 							sel_toggle "$i"
 						fi
 						i=$((i + 1))

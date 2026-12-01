@@ -1,7 +1,6 @@
-//! `perfpoll` — sample per-app CPU, RAM, battery drain and frame rate
-//! over adb on a fixed interval, stream rows to CSV (or emit one JSON
-//! document at the end). All parsing lives in `parse`, row and summary
-//! math in `output`.
+//! `perf sample` — per-app CPU, RAM, battery drain and frame rate over adb
+//! on a fixed interval, stream rows to CSV (or emit one JSON document at
+//! the end). All parsing lives in `parse`, row and summary math in `output`.
 
 mod output;
 mod parse;
@@ -11,47 +10,37 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
-use clap::Parser;
 
 use adbkit::{pick_serial, Adb};
 
-use output::{summarize, Document, Sample, Summary, CSV_HEADER};
-use parse::{
+use self::output::{summarize, Document, Sample, Summary, CSV_HEADER};
+use self::parse::{
 	cpu_pct, delta, parse_battery_level, parse_batterystats_mah, parse_gfxinfo,
 	parse_meminfo_pss_kb, parse_pid_ticks, parse_pids, parse_proc_stat_total, parse_user_id,
 	per_sec, uid_string,
 };
 
-#[derive(Parser, Debug)]
-#[command(
-	name = "perfpoll",
-	about = "Per-app perf sampler: CPU, RAM, battery drain, fps — CSV or JSON",
-	version
-)]
-struct Cli {
+#[derive(Clone, Debug, clap::Args)]
+pub struct SampleArgs {
 	/// Package(s) to sample, repeatable.
 	#[arg(short = 'p', long = "package", required = true)]
-	packages: Vec<String>,
+	pub packages: Vec<String>,
 
 	/// Sampling interval, milliseconds.
 	#[arg(short = 'i', long, default_value_t = 1000)]
-	interval_ms: u64,
+	pub interval_ms: u64,
 
 	/// Run duration, seconds — `0` runs until interrupted.
 	#[arg(short = 'd', long, default_value_t = 30)]
-	duration_s: u64,
+	pub duration_s: u64,
 
 	/// CSV/JSON destination (stdout when omitted).
 	#[arg(short = 'o', long)]
-	out: Option<PathBuf>,
+	pub out: Option<PathBuf>,
 
 	/// One JSON document (samples + summary) instead of streamed CSV.
 	#[arg(long)]
-	json: bool,
-
-	/// adb serial (auto-picked when exactly one device is connected).
-	#[arg(long)]
-	serial: Option<String>,
+	pub json: bool,
 }
 
 /// Per-app state between ticks — the previous counters every delta is
@@ -65,23 +54,11 @@ struct AppCtx {
 	skipped: u32,
 }
 
-fn main() {
-	let cli = Cli::parse();
-	match run(&cli) {
-		Ok(()) => {}
-		// 0: run completed — 2: any error (device gone, package absent…).
-		Err(e) => {
-			eprintln!("perfpoll: {e:#}");
-			std::process::exit(2);
-		}
-	}
-}
-
-fn run(cli: &Cli) -> Result<()> {
+pub fn run(cli: &SampleArgs, serial: Option<&str>) -> Result<()> {
 	for pkg in &cli.packages {
 		adbkit::check_package(pkg)?;
 	}
-	let serial = pick_serial(cli.serial.as_deref())?;
+	let serial = pick_serial(serial)?;
 	let dev = Adb::new(&serial);
 	let interval_ms = cli.interval_ms.max(50);
 	let interval = Duration::from_millis(interval_ms);
@@ -281,7 +258,7 @@ fn opt(v: &Option<impl std::fmt::Display>, unit: &str) -> String {
 }
 
 fn write_json(
-	cli: &Cli,
+	cli: &SampleArgs,
 	serial: &str,
 	samples: &[Sample],
 	apps: &[(String, AppCtx)],

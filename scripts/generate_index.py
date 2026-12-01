@@ -64,6 +64,9 @@ def collect_tools(root_dir):
             "tests": meta["metadata"]["tests"],
             "source": source,
         }
+        if "binary" in meta["metadata"]:
+            tool_entry["binary"] = meta["metadata"]["binary"]
+
         tools.append(tool_entry)
 
     return tools

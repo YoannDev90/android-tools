@@ -26,6 +26,10 @@ crate versions in `Cargo.toml`.
 
 ### Changed
 
+- `perfpoll` and `startperf` are now `perf sample` and `perf start` in one
+  binary. The crate is `android-perf` because `perf` is already taken on
+  crates.io; the installed command is `perf`. Errors exit `2` for both
+  subcommands.
 - `apkctl clear-cache` uses `pm clear --cache-only` (API 33+), with a
   `run-as` fallback for debuggable apps; `--global` runs
   `pm trim-caches 128G`.

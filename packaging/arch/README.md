@@ -23,7 +23,7 @@ Each PKGBUILD builds only its own crate out of the workspace tarball
 
 | Path | Content |
 |---|---|
-| `/usr/bin/<tool>` | the binary |
+| `/usr/bin/<binary>` | the binary (normally `<tool>`; `perf` for `android-perf`) |
 | `/usr/share/doc/<tool>/README.md` | the tool's README |
 | `/usr/share/licenses/<tool>/LICENSE` | MIT |
 

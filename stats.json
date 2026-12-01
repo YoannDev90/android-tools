@@ -1,10 +1,15 @@
 {
-  "total": 508,
+  "total": 448,
   "tools": {
     "adbkit": {
       "github": 0,
       "crates_io": 114,
       "total": 114
+    },
+    "android-perf": {
+      "github": 0,
+      "crates_io": 0,
+      "total": 0
     },
     "apkctl": {
       "github": 32,
@@ -36,11 +41,6 @@
       "crates_io": 12,
       "total": 36
     },
-    "perfpoll": {
-      "github": 16,
-      "crates_io": 11,
-      "total": 27
-    },
     "resclean": {
       "github": 15,
       "crates_io": 11,
@@ -50,11 +50,6 @@
       "github": 16,
       "crates_io": 13,
       "total": 29
-    },
-    "startperf": {
-      "github": 22,
-      "crates_io": 11,
-      "total": 33
     },
     "svg2vd": {
       "github": 20,

@@ -226,7 +226,7 @@ $ReleaseUrl = "https://github.com/$Repo/releases/latest/download"
 # fetched. Library crates stay out — they ship no binary.
 $FallbackTools = @(
     'apkctl', 'assetgen', 'dp2px', 'iconkit', 'layoutlint', 'logstream',
-    'perfpoll', 'resclean', 'scenediff', 'startperf', 'svg2vd', 'uitool'
+    'android-perf', 'resclean', 'scenediff', 'svg2vd', 'uitool'
 )
 $Commands = @('install', 'update', 'list', 'uninstall', 'help')
 
@@ -246,7 +246,8 @@ function Get-Catalog {
             $tools = @()
             foreach ($t in @($index.tools)) {
                 if ($t.category -eq 'library') { continue }
-                $tools += [pscustomobject]@{ Id = [string]$t.id; Description = [string]$t.description }
+                $bin = if ($t.binary) { [string]$t.binary } else { [string]$t.id }
+                $tools += [pscustomobject]@{ Id = [string]$t.id; Binary = $bin; Description = [string]$t.description }
             }
             if ($tools.Count -gt 0) {
                 $script:Tools = $tools
@@ -255,16 +256,26 @@ function Get-Catalog {
             }
         } catch { }
     }
-    $script:Tools = @($FallbackTools | ForEach-Object { [pscustomobject]@{ Id = $_; Description = '' } })
+    $script:Tools = @($FallbackTools | ForEach-Object {
+        $bin = if ($_ -eq 'android-perf') { 'perf' } else { $_ }
+        [pscustomobject]@{ Id = $_; Binary = $bin; Description = '' }
+    })
     $script:LatestVersion = Get-VersionFromRedirect
     Write-Warn 'catalog unavailable — falling back to the built-in tool list'
 }
 
 function Test-KnownTool([string]$Name) {
     foreach ($t in $script:Tools) {
-        if ($t.Id -eq $Name) { return $true }
+        if ($t.Id -eq $Name -or $t.Binary -eq $Name) { return $true }
     }
     return $false
+}
+
+function Get-ToolId([string]$Name) {
+    foreach ($t in $script:Tools) {
+        if ($t.Id -eq $Name -or $t.Binary -eq $Name) { return $t.Id }
+    }
+    return $Name
 }
 
 function Get-ToolNames {
@@ -307,8 +318,16 @@ function Set-StateEntry([string]$Tool, [string]$Version, [string]$Sha) {
 
 # ------------------------------------------------------------ tool checks
 
+function Get-ToolBinary([string]$Tool) {
+    foreach ($t in $script:Tools) {
+        if ($t.Id -eq $Tool) { return $t.Binary }
+    }
+    return $Tool
+}
+
 function Test-Installed([string]$Tool) {
-    return [bool](Test-Path -LiteralPath (Join-Path $script:BinDir "$Tool.exe"))
+    $bin = Get-ToolBinary $Tool
+    return [bool](Test-Path -LiteralPath (Join-Path $script:BinDir "$bin.exe"))
 }
 
 function Get-InstalledVersion([string]$Tool) {
@@ -316,7 +335,8 @@ function Get-InstalledVersion([string]$Tool) {
         $v = $script:State[$Tool].Version
         if ($v -and $v -ne 'unknown') { return $v }
     }
-    $exe = Join-Path $script:BinDir "$Tool.exe"
+    $bin = Get-ToolBinary $Tool
+    $exe = Join-Path $script:BinDir "$bin.exe"
     if (Test-Path -LiteralPath $exe) {
         try {
             $out = & $exe --version 2>$null | Select-Object -First 1
@@ -340,6 +360,7 @@ function Get-InstalledTools {
 # ------------------------------------------------------- install / update
 
 function Install-Tool([string]$Tool) {
+    $bin = Get-ToolBinary $Tool
     $asset = "$Tool-$($script:Target).zip"
     $url = "$ReleaseUrl/$asset"
     $work = Join-Path $script:TempDir $Tool
@@ -371,29 +392,29 @@ function Install-Tool([string]$Tool) {
         return $false
     }
 
-    $src = Get-ChildItem -Path $work -Recurse -File -Filter "$Tool.exe" -ErrorAction SilentlyContinue |
+    $src = Get-ChildItem -Path $work -Recurse -File -Filter "$bin.exe" -ErrorAction SilentlyContinue |
         Select-Object -First 1
     if (-not $src) {
-        Write-Warn "binary $Tool.exe not found inside $asset"
+        Write-Warn "binary $bin.exe not found inside $asset"
         return $false
     }
 
     if (-not (Test-Path $script:BinDir)) {
         New-Item -ItemType Directory -Path $script:BinDir -Force | Out-Null
     }
-    Copy-Item -LiteralPath $src.FullName -Destination (Join-Path $script:BinDir "$Tool.exe") -Force
+    Copy-Item -LiteralPath $src.FullName -Destination (Join-Path $script:BinDir "$bin.exe") -Force
 
     $version = $script:LatestVersion
     if (-not $version) { $version = 'unknown' }
     Set-StateEntry $Tool $version $sha
 
-    $exe = Join-Path $script:BinDir "$Tool.exe"
+    $exe = Join-Path $script:BinDir "$bin.exe"
     $ran = $false
     try {
         & $exe --version 2>$null | Out-Null
         $ran = ($LASTEXITCODE -eq 0)
     } catch { $ran = $false }
-    if (-not $ran) { Write-Warn "$Tool is installed but '$Tool --version' failed to run" }
+    if (-not $ran) { Write-Warn "$bin is installed but '$bin --version' failed to run" }
 
     return $true
 }
@@ -491,7 +512,7 @@ function Select-Tools {
                 default {
                     $found = $false
                     for ($i = 0; $i -lt $script:Tools.Count; $i++) {
-                        if ($script:Tools[$i].Id -eq $token) {
+                        if ($script:Tools[$i].Id -eq $token -or $script:Tools[$i].Binary -eq $token) {
                             $found = $true
                             if ($selected -contains $i) {
                                 $selected = @($selected | Where-Object { $_ -ne $i })
@@ -564,7 +585,7 @@ function Resolve-Names([string[]]$Requested) {
             Stop-Install "unknown tool: $name (known: $((Get-ToolNames) -join ' '))"
             return @()
         }
-        $out += $name
+        $out += Get-ToolId $name
     }
     return $out
 }

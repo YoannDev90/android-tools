@@ -1,4 +1,4 @@
-//! `startperf` — cold/warm app start benchmark over `adb`.
+//! `perf start` — cold/warm app start benchmark over `adb`.
 //!
 //! Measures `am start -W` timings over N runs and reports min / median / mean /
 //! max, as a table (TTY), JSON or CSV. No Android Studio involved.
@@ -11,64 +11,55 @@ mod stats;
 use std::path::PathBuf;
 
 use anyhow::{bail, Context, Result};
-use clap::{Parser, ValueEnum};
+use clap::ValueEnum;
 
 use adbkit::{pick_serial, resolve_launcher, Adb};
 
-use run::{benchmark, AdbDevice, Mode};
-use stats::summarize;
+use self::run::{benchmark, AdbDevice, Mode};
+use self::stats::summarize;
 
-#[derive(Parser, Debug)]
-#[command(
-	name = "startperf",
-	about = "App cold/warm start benchmark — min/median/mean/max over N runs",
-	version
-)]
-struct Cli {
+#[derive(Clone, Debug, clap::Args)]
+pub struct StartArgs {
 	/// App package name (launcher activity is resolved automatically).
 	#[arg(short, long)]
-	package: Option<String>,
+	pub package: Option<String>,
 
 	/// Full component `pkg/.Activity` — skips launcher resolution.
 	#[arg(short = 'n', long)]
-	component: Option<String>,
+	pub component: Option<String>,
 
-	/// adb serial (auto-picked when a single device is connected).
-	#[arg(short, long, global = true)]
-	serial: Option<String>,
-
-	/// Measured runs (a skipped run does not count).
+	/// Measured launches (skipped launches are excluded from the stats).
 	#[arg(short, long, default_value_t = 5)]
-	runs: u32,
+	pub runs: u32,
 
 	/// Which kind of start to measure.
 	#[arg(long, value_enum)]
-	mode: Option<ModeArg>,
+	pub mode: Option<ModeArg>,
 
 	/// Measure cold start (force-stop before each run). Default.
 	#[arg(long, conflicts_with = "warm")]
-	cold: bool,
+	pub cold: bool,
 
 	/// Measure warm start: HOME before each run (process kept alive, activity
 	/// recreated).
 	#[arg(long, conflicts_with = "cold")]
-	warm: bool,
+	pub warm: bool,
 
 	/// Pause in ms after each action (device settling).
 	#[arg(long, default_value_t = 500)]
-	settle: u64,
+	pub settle: u64,
 
 	/// Write samples as CSV to this path (also prints the table).
 	#[arg(long)]
-	csv: Option<PathBuf>,
+	pub csv: Option<PathBuf>,
 
 	/// Print the full report as JSON instead of a table.
 	#[arg(long)]
-	json: bool,
+	pub json: bool,
 }
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
-enum ModeArg {
+pub enum ModeArg {
 	Cold,
 	Warm,
 }
@@ -82,8 +73,7 @@ impl From<ModeArg> for Mode {
 	}
 }
 
-fn main() -> Result<()> {
-	let cli = Cli::parse();
+pub fn run(cli: &StartArgs, serial: Option<&str>) -> Result<()> {
 	if let Some(pkg) = &cli.package {
 		adbkit::check_package(pkg)?;
 	}
@@ -106,7 +96,7 @@ fn main() -> Result<()> {
 				.package
 				.as_deref()
 				.context("pass --package <pkg> or --component <pkg/.Activity>")?;
-			let serial = pick_serial(cli.serial.as_deref())?;
+			let serial = pick_serial(serial)?;
 			let dev = Adb::new(&serial);
 			resolve_launcher(&dev, pkg)?
 		}
@@ -121,8 +111,8 @@ fn main() -> Result<()> {
 		bail!("--runs must be at least 1");
 	}
 
-	let serial = pick_serial(cli.serial.as_deref())?;
-	eprintln!("startperf: {mode:?} start of {component} on {serial} × {} run(s)", cli.runs);
+	let serial = pick_serial(serial)?;
+	eprintln!("perf start: {mode:?} start of {component} on {serial} × {} run(s)", cli.runs);
 
 	let mut dev = AdbDevice { dev: &Adb::new(&serial) };
 	let outcome = benchmark(&mut dev, &package, &component, cli.runs, mode, cli.settle)?;

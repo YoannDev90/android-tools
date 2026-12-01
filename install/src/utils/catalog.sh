@@ -9,19 +9,20 @@ print(d.get("version", ""))
 for t in d.get("tools", []):
     if t.get("category") == "library":
         continue
-    print("%s\t%s" % (t["id"], t.get("description", "").replace("\t", " ")))
+    print("%s\t%s\t%s" % (t["id"], t.get("binary") or t["id"], t.get("description", "").replace("\t", " ")))
 ' 2>/dev/null)" || return 1
 	elif have jq; then
-		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library") | [.id, (.description // "")] | @tsv)')" || return 1
+		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library") | [.id, (.binary // .id), (.description // "")] | @tsv)')" || return 1
 	else
 		return 1
 	fi
 	[ -n "$out" ] || return 1
 	LATEST_VERSION="$(printf '%s\n' "$out" | sed -n '1p')"
-	while IFS=$'\t' read -r id desc; do
-		[ -n "$id" ] || continue
-		TOOLS[${#TOOLS[@]}]="$id"
-		DESCS[${#DESCS[@]}]="$desc"
+	while IFS=$'	' read -r id bin desc; do
+                [ -n "$id" ] || continue
+                TOOLS[${#TOOLS[@]}]="$id"
+                BINS[${#BINS[@]}]="${bin:-$id}"
+                DESCS[${#DESCS[@]}]="$desc"
 	done <<<"$(printf '%s\n' "$out" | sed '1d')"
 	[ "${#TOOLS[@]}" -gt 0 ]
 }
@@ -35,6 +36,13 @@ version_from_redirect() {
 		sed -n 's|.*/tag/v\([0-9][0-9.]*\)$|\1|p'
 }
 
+fallback_binary() {
+        case "$1" in
+        android-perf) printf '%s' perf ;;
+        *) printf '%s' "$1" ;;
+        esac
+}
+
 load_catalog() {
 	local raw=""
 	raw="$(http_get "$INDEX_URL" 2>/dev/null || true)"
@@ -42,10 +50,12 @@ load_catalog() {
 		return 0
 	fi
 	TOOLS=()
+	BINS=()
 	DESCS=()
 	local t
 	for t in $FALLBACK_TOOLS; do
 		TOOLS[${#TOOLS[@]}]="$t"
+		BINS[${#BINS[@]}]="$(fallback_binary "$t")"
 		DESCS[${#DESCS[@]}]=""
 	done
 	LATEST_VERSION="$(version_from_redirect || true)"

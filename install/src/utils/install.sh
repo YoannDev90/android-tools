@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 install_tool() { # tool — non-zero when the tool could not be installed
 	local tool="$1"
+	local bin
+	bin="$(tool_bin "$tool")"
 	local asset="$tool-$TARGET.tar.xz"
 	local url="$RELEASE_URL/$asset"
 	local work="$TMP_ROOT/$tool"
@@ -39,43 +41,43 @@ install_tool() { # tool — non-zero when the tool could not be installed
 	fi
 
 	local src=""
-	if [ -f "$work/$tool-$TARGET/$tool" ]; then
-		src="$work/$tool-$TARGET/$tool"
+	if [ -f "$work/$tool-$TARGET/$bin" ]; then
+		src="$work/$tool-$TARGET/$bin"
 	else
-		src="$(find "$work" -type f -name "$tool" 2>/dev/null | sed -n '1p')"
+		src="$(find "$work" -type f -name "$bin" 2>/dev/null | sed -n '1p')"
 	fi
 	if [ -z "$src" ] || [ ! -f "$src" ]; then
-		warn "binary $tool not found inside $asset"
+		warn "binary $bin not found inside $asset"
 		return 1
 	fi
 
 	mkdir -p "$BIN_DIR"
 	if have install; then
-		install -m 0755 "$src" "$BIN_DIR/$tool"
+		install -m 0755 "$src" "$BIN_DIR/$bin"
 	else
-		cp "$src" "$BIN_DIR/$tool"
-		chmod 0755 "$BIN_DIR/$tool"
+		cp "$src" "$BIN_DIR/$bin"
+		chmod 0755 "$BIN_DIR/$bin"
 	fi
 
 	record_state "$tool" "${LATEST_VERSION:-unknown}" "$sha"
 
-	if ! "$BIN_DIR/$tool" --version >/dev/null 2>&1; then
-		warn "$tool is installed but '$tool --version' failed to run"
+	if ! "$BIN_DIR/$bin" --version >/dev/null 2>&1; then
+		warn "$bin is installed but '$bin --version' failed to run"
 	fi
 
-	# Best-effort: install the agent skill for this tool if available.
-	local skill_url="https://raw.githubusercontent.com/$REPO/main/skills/$tool.md"
-	local skill_tmp="$TMP_ROOT/$tool.skill.md"
+	# Best-effort: install the agent skill for this command if available.
+	local skill_url="https://raw.githubusercontent.com/$REPO/main/skills/$bin.md"
+	local skill_tmp="$TMP_ROOT/$bin.skill.md"
 	if http_fetch "$skill_url" "$skill_tmp" 2>/dev/null; then
 		local agents_home="${AGENTS_HOME:-$HOME/.agents}"
-		local canonical="$agents_home/skills/$tool"
+		local canonical="$agents_home/skills/$bin"
 		mkdir -p "$canonical"
 		cp "$skill_tmp" "$canonical/SKILL.md" 2>/dev/null || true
 		for agent in claude cursor codex gemini; do
 			local agent_dir="$HOME/.$agent"
 			[ -d "$agent_dir" ] || continue
 			mkdir -p "$agent_dir/skills"
-			local link="$agent_dir/skills/$tool"
+			local link="$agent_dir/skills/$bin"
 			[ -e "$link" ] && rm -rf "$link"
 			ln -s "$canonical" "$link" 2>/dev/null || true
 		done
