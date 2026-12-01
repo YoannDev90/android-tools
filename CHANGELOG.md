@@ -8,6 +8,8 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `apkctl install`, `install-multiple`, `grant`, and `revoke`; install
+  supports reinstall, downgrade, grant-all, test-only, and per-user flags.
 - `apkctl --json`: one report for the whole run, with per-device `detail`
   or `error` fields.
 - `uitool dump --json` and `uitool find --json`: hierarchy nodes as

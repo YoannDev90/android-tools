@@ -1,14 +1,15 @@
 # apkctl
 
-App lifecycle over adb — clear data, restart, kill, uninstall, open
-deep links — on one device or every connected one.
+App lifecycle over adb — install APKs, grant permissions, clear data,
+restart, kill, uninstall, open deep links — on one device or every
+connected one.
 
 The actions IntelliJ's [adb-idea](https://github.com/pbreault/adb-idea)
 plugin puts behind a click, as a CLI: `apkctl kill com.foo` between two
 tests, `apkctl --all clear-data com.foo` before a demo across the whole
-device pool, `apkctl open myapp://detail/7` to poke a deep link. Every
-action is one `adb shell` command — nothing gets installed on the
-device.
+device pool, `apkctl open myapp://detail/7` to poke a deep link. Most
+actions are one `adb shell` command; `install` and `install-multiple`
+stream APKs from this machine through host-side `adb install`.
 
 ## Requirements
 
@@ -20,12 +21,16 @@ device.
 ```bash
 cargo install --path .        # from this folder
 # or, from the repository root:
-cargo install --path apkctl
+cargo install --path src/apkctl
 ```
 
 ## Usage
 
 ```bash
+apkctl install app-debug.apk              # adb install
+apkctl install-multiple base.apk split.config.arm64_v8a.apk
+apkctl grant com.example.app android.permission.CAMERA
+apkctl revoke com.example.app android.permission.CAMERA
 apkctl kill com.example.app               # force-stop (not running = OK)
 apkctl clear-data com.example.app         # pm clear: data + cache
 apkctl clear-cache com.example.app        # pm clear --cache-only (API 33+)
@@ -43,6 +48,10 @@ apkctl --json --all kill com.example.app  # one report object, machine-readable
 
 | Subcommand | Device command | Notes |
 |------------|----------------|-------|
+| `install <apk>` | host `adb install` | flags: `-r`, `-d`, `-g`, `-t`, `--user` |
+| `install-multiple <apk>...` | host `adb install-multiple` | split APK sets |
+| `grant <pkg> <permission>` | `pm grant <pkg> <permission>` | runtime permissions |
+| `revoke <pkg> <permission>` | `pm revoke <pkg> <permission>` | runtime permissions |
 | `clear-data <pkg>` | `pm clear <pkg>` | wipes data **and** cache |
 | `clear-cache <pkg>` | `pm clear --cache-only <pkg>` | per-app cache; API 33+, `run-as` fallback |
 | `clear-cache --global` | `pm trim-caches 128G` | every app's cache, device-wide |
@@ -77,9 +86,13 @@ so `--json` can be used in CI without parsing text. See
 
 ### Notes
 
-- Package names and URIs are **validated, never interpolated**: `;`,
+- Package names, permission names and URIs are **validated, never interpolated**: `;`,
   spaces, quotes and a leading `-` are rejected before anything reaches
   the device shell (adb joins `adb shell` argv with spaces, unescaped).
+- `install` and `install-multiple` pass each APK path as its own argv
+  entry, so spaces in paths are safe. Success requires the literal
+  `Success` line, not just exit code 0 (older platform-tools can exit 0
+  after a failed install).
 - `restart` resolves the launcher activity at run time
   (`cmd package resolve-activity`) — it is whatever the installed build
   declares, not a hardcoded `.MainActivity`.

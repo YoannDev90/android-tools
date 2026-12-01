@@ -3,6 +3,7 @@
 
 mod cmds;
 
+use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
@@ -20,7 +21,7 @@ const SHELL_TIMEOUT: Duration = Duration::from_secs(10);
 #[derive(Parser, Debug)]
 #[command(
 	name = "apkctl",
-	about = "App lifecycle over adb — clear data/cache, restart, kill, uninstall, deep links",
+	about = "App lifecycle over adb — install APKs, grant permissions, clear data/cache, restart, kill, uninstall, deep links",
 	version
 )]
 struct Cli {
@@ -40,8 +41,55 @@ struct Cli {
 	cmd: Cmd,
 }
 
+#[derive(Debug, clap::Args)]
+struct InstallOptions {
+	/// Reinstall an existing package (`-r`).
+	#[arg(short = 'r', long)]
+	reinstall: bool,
+	/// Allow a version-code downgrade; implies reinstall (`-d`).
+	#[arg(short = 'd', long)]
+	downgrade: bool,
+	/// Grant all runtime permissions declared by the app (`-g`).
+	#[arg(short = 'g', long)]
+	grant_all: bool,
+	/// Allow test-only APKs (`-t`).
+	#[arg(short = 't', long)]
+	test_only: bool,
+	/// Install for a specific Android user id.
+	#[arg(long, value_name = "USER_ID")]
+	user: Option<u32>,
+}
+
 #[derive(Subcommand, Debug)]
 enum Cmd {
+	/// Install one APK from the host (`adb install`).
+	Install {
+		#[command(flatten)]
+		options: InstallOptions,
+		/// Path to the APK on this machine.
+		#[arg(value_name = "APK")]
+		apk: PathBuf,
+	},
+	/// Install a split APK set from the host (`adb install-multiple`).
+	InstallMultiple {
+		#[command(flatten)]
+		options: InstallOptions,
+		/// APK splits; at least one.
+		#[arg(value_name = "APK", required = true, num_args = 1..)]
+		apks: Vec<PathBuf>,
+	},
+	/// Grant a runtime permission (`pm grant`).
+	Grant {
+		package: String,
+		/// Full permission name, for example `android.permission.CAMERA`.
+		permission: String,
+	},
+	/// Revoke a runtime permission (`pm revoke`).
+	Revoke {
+		package: String,
+		/// Full permission name, for example `android.permission.CAMERA`.
+		permission: String,
+	},
 	/// Clear the app's data and cache (`pm clear`).
 	ClearData { package: String },
 	/// Clear only the app's cache (`pm clear --cache-only`, API 33+).
@@ -68,8 +116,8 @@ enum Cmd {
 }
 
 impl Cmd {
-	fn action(&self) -> Action {
-		match self {
+	fn action(&self) -> Option<Action> {
+		Some(match self {
 			Cmd::ClearData { .. } => Action::ClearData,
 			Cmd::ClearCache { .. } => Action::ClearCache,
 			Cmd::Kill { .. } => Action::Kill,
@@ -77,7 +125,11 @@ impl Cmd {
 			Cmd::Uninstall { .. } => Action::Uninstall,
 			Cmd::Settings { .. } => Action::Settings,
 			Cmd::Open { .. } => Action::Open,
-		}
+			Cmd::Install { .. }
+			| Cmd::InstallMultiple { .. }
+			| Cmd::Grant { .. }
+			| Cmd::Revoke { .. } => return None,
+		})
 	}
 
 	fn arg(&self) -> &str {
@@ -89,11 +141,20 @@ impl Cmd {
 			| Cmd::Settings { package } => package,
 			Cmd::ClearCache { package, .. } => package.as_deref().unwrap_or_default(),
 			Cmd::Open { uri } => uri,
+			Cmd::Grant { package, .. } | Cmd::Revoke { package, .. } => package,
+			Cmd::Install { apk, .. } => apk.to_str().unwrap_or_default(),
+			Cmd::InstallMultiple { apks, .. } => {
+				apks.first().and_then(|p| p.to_str()).unwrap_or_default()
+			}
 		}
 	}
 
 	fn name(&self) -> &'static str {
 		match self {
+			Cmd::Install { .. } => "install",
+			Cmd::InstallMultiple { .. } => "install-multiple",
+			Cmd::Grant { .. } => "grant",
+			Cmd::Revoke { .. } => "revoke",
 			Cmd::ClearData { .. } => "clear-data",
 			Cmd::ClearCache { .. } => "clear-cache",
 			Cmd::Kill { .. } => "kill",
@@ -104,10 +165,14 @@ impl Cmd {
 		}
 	}
 
-	fn target(&self) -> &str {
+	fn target(&self) -> String {
 		match self {
-			Cmd::ClearCache { global: true, .. } => "*",
-			_ => self.arg(),
+			Cmd::ClearCache { global: true, .. } => "*".into(),
+			Cmd::Install { apk, .. } => apk.display().to_string(),
+			Cmd::InstallMultiple { apks, .. } => {
+				apks.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(",")
+			}
+			_ => self.arg().to_string(),
 		}
 	}
 }
@@ -171,7 +236,7 @@ fn main() -> Result<()> {
 		}
 	}
 	if cli.json {
-		println!("{}", json_report(cli.cmd.name(), cli.cmd.target(), &results)?);
+		println!("{}", json_report(cli.cmd.name(), &cli.cmd.target(), &results)?);
 	}
 	if failed > 0 {
 		bail!("{failed} of {} device(s) failed", serials.len());
@@ -195,10 +260,23 @@ fn targets(cli: &Cli) -> Result<Vec<String>> {
 
 /// One device, one action: the detail line that reports back.
 fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
+	match cmd {
+		Cmd::Install { options, apk } => {
+			return install(dev, false, options, std::slice::from_ref(apk))
+		}
+		Cmd::InstallMultiple { options, apks } => return install(dev, true, options, apks),
+		Cmd::Grant { package, permission } => {
+			return change_permission(dev, "grant", package, permission)
+		}
+		Cmd::Revoke { package, permission } => {
+			return change_permission(dev, "revoke", package, permission)
+		}
+		_ => {}
+	}
 	if let Cmd::ClearCache { package, global } = cmd {
 		return clear_cache(dev, package.as_deref().unwrap_or_default(), *global);
 	}
-	let action = cmd.action();
+	let action = cmd.action().context("internal error: host-only command")?;
 	let arg = cmd.arg();
 	if action == Action::Restart {
 		// force-stop first — idempotent, a not-running app is a success.
@@ -222,6 +300,81 @@ fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
 		Action::Open => format!("opened {arg}"),
 		Action::Restart => unreachable!(),
 	})
+}
+
+/// `adb install` / `adb install-multiple` argv. Host-side paths stay as
+/// separate argv entries, so spaces and shell metacharacters are safe.
+fn install_args(multiple: bool, options: &InstallOptions, paths: &[PathBuf]) -> Vec<String> {
+	let mut args = vec![if multiple { "install-multiple" } else { "install" }.to_string()];
+	if options.reinstall || options.downgrade {
+		args.push("-r".into());
+	}
+	if options.downgrade {
+		args.push("-d".into());
+	}
+	if options.grant_all {
+		args.push("-g".into());
+	}
+	if options.test_only {
+		args.push("-t".into());
+	}
+	if let Some(user) = options.user {
+		args.push("--user".into());
+		args.push(user.to_string());
+	}
+	args.extend(paths.iter().map(|p| p.display().to_string()));
+	args
+}
+
+/// Install local APKs. `adb install` can exit 0 after a failed install on
+/// older platform-tools, so success is the literal `Success` line, not
+/// only the exit status.
+fn install(
+	dev: &Adb,
+	multiple: bool,
+	options: &InstallOptions,
+	paths: &[PathBuf],
+) -> Result<String> {
+	let checked: Vec<PathBuf> = paths
+		.iter()
+		.map(|path| {
+			if !path.is_file() {
+				bail!("APK not found: {}", path.display());
+			}
+			// Absolute paths never look like an option to `adb install`,
+			// even when a relative path starts with `-`.
+			path.canonicalize().with_context(|| format!("resolve {}", path.display()))
+		})
+		.collect::<Result<_>>()?;
+	let args = install_args(multiple, options, &checked);
+	let out = dev
+		.command()
+		.args(&args)
+		.output()
+		.with_context(|| format!("run adb {}", args.join(" ")))?;
+	let stdout = String::from_utf8_lossy(&out.stdout);
+	let stderr = String::from_utf8_lossy(&out.stderr);
+	let text = format!("{stdout}{stderr}");
+	if !out.status.success() || !text.lines().any(|l| l.trim() == "Success") {
+		bail!("adb install failed: {}", text.trim());
+	}
+	Ok(if multiple { format!("installed {} APKs", paths.len()) } else { "installed".into() })
+}
+
+/// `pm grant` / `pm revoke`. Permission tokens use the same safe charset
+/// as package names, so they cannot become shell syntax.
+fn change_permission(dev: &Adb, verb: &str, package: &str, permission: &str) -> Result<String> {
+	adbkit::check_package(package)?;
+	if permission.is_empty()
+		|| permission.starts_with('-')
+		|| !permission.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+	{
+		bail!("not a permission name: {permission:?}");
+	}
+	dev.shell_timeout(&["pm", verb, package, permission], SHELL_TIMEOUT)
+		.with_context(|| format!("pm {verb} {permission} for {package}"))?;
+	let done = if verb == "grant" { "granted" } else { "revoked" };
+	Ok(format!("permission {done}: {permission}"))
 }
 
 /// Per-app cache clear: `pm clear --cache-only` where it works, `run-as`
@@ -296,5 +449,34 @@ mod tests {
 		let cmd = Cmd::ClearCache { package: None, global: true };
 		assert_eq!(cmd.name(), "clear-cache");
 		assert_eq!(cmd.target(), "*");
+	}
+
+	#[test]
+	fn install_args_put_options_before_paths() {
+		let options = InstallOptions {
+			reinstall: true,
+			downgrade: true,
+			grant_all: true,
+			test_only: true,
+			user: Some(10),
+		};
+		let paths = vec![PathBuf::from("a.apk"), PathBuf::from("b with space.apk")];
+		assert_eq!(
+			install_args(false, &options, &paths),
+			["install", "-r", "-d", "-g", "-t", "--user", "10", "a.apk", "b with space.apk"]
+		);
+	}
+
+	#[test]
+	fn install_multiple_stays_multiple_even_with_one_apk() {
+		let options = InstallOptions {
+			reinstall: false,
+			downgrade: false,
+			grant_all: false,
+			test_only: false,
+			user: None,
+		};
+		let paths = vec![PathBuf::from("base.apk")];
+		assert_eq!(install_args(true, &options, &paths), ["install-multiple", "base.apk"]);
 	}
 }

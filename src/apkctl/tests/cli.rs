@@ -42,3 +42,34 @@ fn json_reports_a_per_device_failure_without_a_device() {
 	assert_eq!(v["results"][0]["ok"], false);
 	assert!(v["results"][0]["error"].as_str().unwrap().contains("package"));
 }
+
+#[test]
+fn install_rejects_a_missing_apk_before_adb() {
+	let out = apkctl()
+		.args(["-s", "fake", "--json", "install", "/definitely/missing.apk"])
+		.output()
+		.expect("run apkctl");
+	assert_eq!(out.status.code(), Some(1));
+	let v: serde_json::Value = serde_json::from_slice(&out.stdout).expect("JSON on stdout");
+	assert_eq!(v["action"], "install");
+	assert_eq!(v["target"], "/definitely/missing.apk");
+	assert!(v["results"][0]["error"].as_str().unwrap().contains("APK not found"));
+}
+
+#[test]
+fn install_multiple_requires_at_least_one_apk() {
+	let out = apkctl().args(["install-multiple"]).output().expect("run apkctl");
+	assert_eq!(out.status.code(), Some(2));
+}
+
+#[test]
+fn grant_rejects_a_permission_with_shell_syntax() {
+	let out = apkctl()
+		.args(["-s", "fake", "--json", "grant", "com.example.app", "bad;rm"])
+		.output()
+		.expect("run apkctl");
+	assert_eq!(out.status.code(), Some(1));
+	let v: serde_json::Value = serde_json::from_slice(&out.stdout).expect("JSON on stdout");
+	assert_eq!(v["action"], "grant");
+	assert!(v["results"][0]["error"].as_str().unwrap().contains("permission"));
+}

@@ -2,7 +2,7 @@
 name = "apkctl"
 version = "0.1.0"
 edition = "2021"
-description = "App lifecycle over adb — clear data/cache, restart, kill, uninstall, deep links, one or every device"
+description = "App lifecycle over adb — install APKs, grant permissions, clear data/cache, restart, kill, uninstall, deep links"
 license = "MIT"
 repository.workspace = true
 

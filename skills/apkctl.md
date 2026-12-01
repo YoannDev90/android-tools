@@ -1,11 +1,11 @@
 ---
 name: apkctl
-description: App lifecycle over adb — clear data, restart, kill, uninstall, open deep links — on one device or every connected one.
+description: App lifecycle over adb — install APKs, grant permissions, clear data, restart, kill, uninstall, open deep links — on one device or every connected one.
 ---
 
 # apkctl
 
-App lifecycle over adb — clear data, restart, kill, uninstall, open deep links — on one device or every connected one.
+App lifecycle over adb — install APKs, grant permissions, clear data, restart, kill, uninstall, open deep links — on one device or every connected one.
 
 ## When to use
 
@@ -15,6 +15,11 @@ App lifecycle over adb — clear data, restart, kill, uninstall, open deep links
 ## Common commands
 
 ```bash
+apkctl install app-debug.apk              # host-side adb install
+apkctl install-multiple base.apk split.config.arm64_v8a.apk
+apkctl install app-release.apk -r -g      # reinstall + grant runtime permissions
+apkctl grant com.example.app android.permission.CAMERA
+apkctl revoke com.example.app android.permission.CAMERA
 apkctl kill com.example.app               # force-stop (not running = OK)
 apkctl clear-data com.example.app         # pm clear: data + cache
 apkctl clear-cache com.example.app        # pm clear --cache-only (API 33+)
@@ -31,6 +36,10 @@ apkctl --json --all kill com.example.app  # one report object, machine-readable
 
 | Subcommand | Device command | Notes |
 |------------|----------------|-------|
+| `install <apk>` | host `adb install` | flags: `-r`, `-d`, `-g`, `-t`, `--user` |
+| `install-multiple <apk>...` | host `adb install-multiple` | split APKs |
+| `grant <pkg> <perm>` | `pm grant <pkg> <perm>` | runtime permission |
+| `revoke <pkg> <perm>` | `pm revoke <pkg> <perm>` | runtime permission |
 | `clear-data <pkg>` | `pm clear <pkg>` | wipes data **and** cache |
 | `clear-cache <pkg>` | `pm clear --cache-only <pkg>` | per-app cache; API 33+, `run-as` fallback |
 | `kill <pkg>` | `am force-stop <pkg>` | not running is a success |
@@ -49,7 +58,7 @@ with `detail` on success and `error` on failure. Exit codes do not change.
 
 ### Notes
 
-- Package names and URIs are **validated, never interpolated**: `;`,
+- Package names, permission names and URIs are **validated, never interpolated**: `;`,
   spaces, quotes and a leading `-` are rejected before anything reaches
   the device shell (adb joins `adb shell` argv with spaces, unescaped).
 - `restart` resolves the launcher activity at run time
