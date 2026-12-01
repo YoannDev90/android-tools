@@ -167,11 +167,17 @@ fn parse_time(s: &str) -> anyhow::Result<(u32, u32, u32, u32)> {
 	let sec: u32 =
 		it.next().and_then(|x| x.parse().ok()).ok_or_else(|| anyhow::anyhow!("bad sec"))?;
 	// `.5` → 500ms, `.12` → 120ms, `.123` → 123ms
-	let mut frac = frac.to_string();
-	while frac.len() < 3 {
-		frac.push('0');
+	let mut digits = String::with_capacity(3);
+	for c in frac.chars() {
+		if digits.len() == 3 {
+			break;
+		}
+		digits.push(if c.is_ascii_digit() { c } else { '0' });
 	}
-	let ms: u32 = frac[..3].parse().unwrap_or(0);
+	while digits.len() < 3 {
+		digits.push('0');
+	}
+	let ms: u32 = digits.parse().unwrap_or(0);
 	Ok((h, m, sec, ms))
 }
 
@@ -267,6 +273,12 @@ mod tests {
 		assert!(parse_threadtime("    at com.foo.Bar.baz(Bar.java:42)").unwrap().is_none());
 		assert!(parse_threadtime("Caused by: java.lang.RuntimeException: boom").unwrap().is_none());
 		assert!(parse_threadtime("--------- beginning of main").unwrap().is_none());
+	}
+
+	#[test]
+	fn non_ascii_fraction_does_not_panic() {
+		let line = "03-10 12:00:00.éé  1  1 I T : x";
+		assert!(parse_threadtime(line).is_ok());
 	}
 
 	#[test]
