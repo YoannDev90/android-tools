@@ -26,7 +26,7 @@ For every tool (all of them, in lockstep — one version across the workspace):
    match the crate versions or `publish-crates.yml` fails loudly:
 
    ```bash
-   for c in adbkit apkctl assetgen devstate dp2px iconkit layoutlint \
+   for c in adbkit apkscan apkctl assetgen devstate dp2px iconkit layoutlint \
             logstream android-perf resclean scenediff svg2vd uitest uitool; do
      sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/$c/Cargo.toml
    done

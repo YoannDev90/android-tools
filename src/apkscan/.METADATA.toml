@@ -1,0 +1,20 @@
+[package]
+name = "apkscan"
+version = "0.1.0"
+edition = "2021"
+description = "Static APK audit — manifest, permissions, components and size without a device"
+license = "MIT"
+
+[metadata]
+long_description = "Audits an APK on the host, with no device and no Android SDK: reads the ZIP central directory, inflates AndroidManifest.xml, parses the compiled AXML string pool and element chunks, then reports package/version/SDK, debuggable flag, permissions with dangerous ones marked, activities/services/receivers/providers with exported and permission attributes, uses-feature entries, APK size and the largest ZIP entries. `--json` emits one report; `--fail-on-debuggable`, `--fail-on-dangerous` and repeatable `--require-permission` turn it into a CI gate."
+readme = "src/apkscan/README.md"
+license_file = "src/apkscan/LICENSE"
+manifest = "src/apkscan/Cargo.toml"
+entrypoint = "src/apkscan/src/main.rs"
+category = "development"
+tags = ["android", "apk", "manifest", "permissions", "audit", "security", "offline", "cli", "ci"]
+features = ["Offline: no adb, no connected device, no aapt/Android SDK", "Reads ZIP central directory and inflates AndroidManifest.xml (stored or deflate)", "Parses compiled AXML string pools, typed attributes and element chunks", "Package, version code/name, min/target SDK, label and debuggable flag", "Permissions with a dangerous-permission marker; components with exported and permission attributes", "APK size and largest entries, sorted by uncompressed size", "JSON report and CI gates: --fail-on-debuggable, --fail-on-dangerous, --require-permission"]
+requires = {}
+dependencies = { anyhow = "1", clap = "4", flate2 = "1", serde = "1", serde_json = "1" }
+tests = true
+source = { files = ["main.rs", "axml.rs", "zip.rs"] }

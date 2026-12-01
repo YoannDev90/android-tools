@@ -69,7 +69,7 @@ $ReleaseUrl = "https://github.com/$Repo/releases/latest/download"
 # Kept in sync with index.json by hand: used when the catalog cannot be
 # fetched. Library crates stay out — they ship no binary.
 $FallbackTools = @(
-    'apkctl', 'assetgen', 'devstate', 'dp2px', 'iconkit', 'layoutlint',
+    'apkscan', 'apkctl', 'assetgen', 'devstate', 'dp2px', 'iconkit', 'layoutlint',
     'logstream', 'android-perf', 'resclean', 'scenediff', 'svg2vd', 'uitest',
     'uitool'
 )

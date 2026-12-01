@@ -1,0 +1,18 @@
+[package]
+name = "apkscan"
+version = "0.1.0"
+edition = "2021"
+description = "Static APK audit — manifest, permissions, components and size without a device"
+license = "MIT"
+repository.workspace = true
+
+[[bin]]
+name = "apkscan"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

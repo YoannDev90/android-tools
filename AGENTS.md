@@ -15,7 +15,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for build commands and code-generation wo
 A Rust workspace of adb-based CLI tools for Android development. Each tool is its own crate under `src/`. `adbkit` is a shared library crate of adb helpers; the rest are binaries.
 
 - Language: Rust (stable, verified rustc 1.99)
-- Workspace: `Cargo.toml` at repo root, resolver 2, 14 members
+- Workspace: `Cargo.toml` at repo root, resolver 2, 15 members
 - External requirement: `adb` (Android SDK platform-tools) on PATH, plus a connected device/emulator for device-touching tools
 - License: MIT (root + per-crate)
 

@@ -8,6 +8,8 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `apkscan`: offline APK audit (AXML manifest, permissions, components,
+  size) with JSON output and CI gates for debuggable/dangerous permissions.
 - `perf compare`: regression gate over `perf start`/`perf sample` JSON,
   with a configurable percentage threshold and JSON output.
 - `uitest`: record raw touchscreen events with `getevent -t`, save a JSON
