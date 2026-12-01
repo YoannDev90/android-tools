@@ -8,6 +8,8 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `uitest`: record raw touchscreen events with `getevent -t`, save a JSON
+  flow, and replay it with `sendevent`; `--dry-run` and `--scale` included.
 - `devstate`: one-shot read-only device snapshot (build, battery, memory,
   storage, screen, foreground app, thermal state) with `--json` and `--all`.
 - `apkctl install`, `install-multiple`, `grant`, and `revoke`; install

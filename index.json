@@ -669,6 +669,60 @@
       }
     },
     {
+      "id": "uitest",
+      "name": "uitest",
+      "path": "src/uitest",
+      "version": "0.1.0",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "Record and replay UI touch flows on a connected Android device",
+      "long_description": "Records the touchscreen events of a manual run with `getevent -t`, saves them as a small JSON flow, and replays the same events with `sendevent`. The recorder auto-detects the touchscreen from `getevent -pl` (or accepts --device), keeps timestamps, and supports multi-touch, swipes and long presses because it stores raw evdev events. Replay can override the device path after moving to another unit and scale all waits; --dry-run prints the summary without touching a device. Device paths and event values are validated before becoming a shell command.",
+      "readme": "src/uitest/README.md",
+      "license_file": "src/uitest/LICENSE",
+      "manifest": "src/uitest/Cargo.toml",
+      "entrypoint": "src/uitest/src/main.rs",
+      "category": "testing",
+      "tags": [
+        "android",
+        "adb",
+        "ui",
+        "test",
+        "record",
+        "replay",
+        "touch",
+        "getevent",
+        "sendevent",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH",
+        "device": "Connected device/emulator with USB debugging authorized"
+      },
+      "features": [
+        "Record raw touchscreen events for N seconds with getevent -t; multi-touch, swipes and long presses included",
+        "Auto-detects the touchscreen with getevent -pl, or accepts --device",
+        "JSON flow keeps the serial, device path, duration and per-event millisecond timestamps",
+        "Replay through sendevent with --device override and --scale timing",
+        "--dry-run reports event count and duration without touching a device",
+        "Device paths and event values are validated before shell use"
+      ],
+      "dependencies": {
+        "adbkit": "0.1 (path)",
+        "anyhow": "1",
+        "clap": "4",
+        "serde": "1",
+        "serde_json": "1"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs"
+        ],
+        "loc": 392
+      }
+    },
+    {
       "id": "uitool",
       "name": "uitool",
       "path": "src/uitool",

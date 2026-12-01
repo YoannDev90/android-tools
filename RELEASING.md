@@ -27,7 +27,7 @@ For every tool (all of them, in lockstep — one version across the workspace):
 
    ```bash
    for c in adbkit apkctl assetgen devstate dp2px iconkit layoutlint \
-            logstream android-perf resclean scenediff svg2vd uitool; do
+            logstream android-perf resclean scenediff svg2vd uitest uitool; do
      sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/$c/Cargo.toml
    done
    ```
