@@ -13,8 +13,8 @@ use adbkit::{list_serials, pick_serial, resolve_launcher, Adb};
 use cmds::{argv, line, start_argv, Action};
 
 /// Every device command gets a deadline: `pm clear --cache-only` stalls
-/// outright on some builds (seen on API 35) — better an error than a
-/// CLI that never returns.
+/// outright on some builds (seen on API 35) — the cache path falls back to
+/// `run-as`, but nothing should hang the CLI forever.
 const SHELL_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Parser, Debug)]
@@ -40,8 +40,16 @@ struct Cli {
 enum Cmd {
 	/// Clear the app's data and cache (`pm clear`).
 	ClearData { package: String },
-	/// Clear only the app's cache (`pm trim-caches 0`).
-	ClearCache { package: String },
+	/// Clear only the app's cache (`pm clear --cache-only`, API 33+).
+	ClearCache {
+		/// Package to clear; omit with `--global`.
+		#[arg(required_unless_present = "global")]
+		package: Option<String>,
+		/// Trim every app's cache instead of one package's
+		/// (`pm trim-caches 128G`). Device-wide, not per-app.
+		#[arg(long, conflicts_with = "package")]
+		global: bool,
+	},
 	/// Force-stop the app (not running is a success, not an error).
 	Kill { package: String },
 	/// Force-stop, then relaunch it on its launcher activity.
@@ -71,11 +79,11 @@ impl Cmd {
 	fn arg(&self) -> &str {
 		match self {
 			Cmd::ClearData { package }
-			| Cmd::ClearCache { package }
 			| Cmd::Kill { package }
 			| Cmd::Restart { package }
 			| Cmd::Uninstall { package }
 			| Cmd::Settings { package } => package,
+			Cmd::ClearCache { package, .. } => package.as_deref().unwrap_or_default(),
 			Cmd::Open { uri } => uri,
 		}
 	}
@@ -119,6 +127,9 @@ fn targets(cli: &Cli) -> Result<Vec<String>> {
 
 /// One device, one action: the detail line that reports back.
 fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
+	if let Cmd::ClearCache { package, global } = cmd {
+		return clear_cache(dev, package.as_deref().unwrap_or_default(), *global);
+	}
 	let action = cmd.action();
 	let arg = cmd.arg();
 	if action == Action::Restart {
@@ -136,13 +147,43 @@ fn one(dev: &Adb, cmd: &Cmd) -> Result<String> {
 	dev.shell_timeout(&refs(&args), SHELL_TIMEOUT)?;
 	Ok(match action {
 		Action::ClearData => "data cleared".into(),
-		Action::ClearCache => "cache cleared".into(),
+		Action::ClearCache => unreachable!("handled by clear_cache"),
 		Action::Kill => "stopped".into(),
 		Action::Uninstall => "uninstalled".into(),
 		Action::Settings => "app info opened".into(),
 		Action::Open => format!("opened {arg}"),
 		Action::Restart => unreachable!(),
 	})
+}
+
+/// Per-app cache clear: `pm clear --cache-only` where it works, `run-as`
+/// for debuggable apps when it does not. `--global` is the device-wide
+/// `pm trim-caches` escape hatch.
+fn clear_cache(dev: &Adb, package: &str, global: bool) -> Result<String> {
+	if global {
+		dev.shell_timeout(&["pm", "trim-caches", "128G"], SHELL_TIMEOUT)
+			.context("pm trim-caches")?;
+		return Ok("all app caches trimmed".into());
+	}
+
+	let args = argv(Action::ClearCache, package)?;
+	if let Ok(out) = dev.shell_timeout(&refs(&args), SHELL_TIMEOUT) {
+		if out.contains("Success") {
+			return Ok("cache cleared".into());
+		}
+	}
+
+	if dev.shell(&["run-as", package, "true"]).is_ok() {
+		dev.shell(&["run-as", package, "rm", "-rf", "cache", "code_cache"])
+			.context("run-as rm cache")?;
+		return Ok("cache cleared (run-as)".into());
+	}
+
+	bail!(
+                "could not clear {package}'s cache on this build — `pm clear --cache-only` \
+                 failed or timed out and the app is not debuggable; use `apkctl settings {package}` \
+                 and clear it by hand"
+        )
 }
 
 /// `&[String]` → `&[&str]`, what the adbkit wrappers take.

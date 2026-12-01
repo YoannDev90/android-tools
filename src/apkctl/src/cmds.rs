@@ -35,15 +35,12 @@ pub fn argv(action: Action, arg: &str) -> Result<Vec<String>> {
 			check_package(arg)?;
 			v(&["pm", "clear", arg])
 		}
-		// pm clear --cache-only stalls outright on some builds (seen on
-		// HyperOS/MIUI: no dialog, focus never leaves the launcher) —
-		// pm trim-caches is the same PackageManager cache deletion the
-		// Settings > Storage "clear cached data" path uses, and it
-		// returns. It is what SD Maid reaches through Shizuku
-		// (deleteApplicationCacheFiles), over plain shell.
+		// `pm clear --cache-only` is the only per-package cache clear the
+		// shell exposes (API 33+). Older builds and OEM stalls are handled
+		// in `main` (run-as fallback, then a clear manual path).
 		Action::ClearCache => {
 			check_package(arg)?;
-			v(&["pm", "trim-caches", "0", arg])
+			v(&["pm", "clear", "--cache-only", arg])
 		}
 		// force-stop is idempotent: a not-running app is a success, so
 		// kill and the stop half of restart share the command.
@@ -101,7 +98,10 @@ mod tests {
 	#[test]
 	fn argv_maps_every_action() {
 		assert_eq!(argv(Action::ClearData, "com.x").unwrap(), ["pm", "clear", "com.x"]);
-		assert_eq!(argv(Action::ClearCache, "com.x").unwrap(), ["pm", "trim-caches", "0", "com.x"]);
+		assert_eq!(
+			argv(Action::ClearCache, "com.x").unwrap(),
+			["pm", "clear", "--cache-only", "com.x"]
+		);
 		assert_eq!(argv(Action::Kill, "com.x").unwrap(), ["am", "force-stop", "com.x"]);
 		assert_eq!(argv(Action::Uninstall, "com.x").unwrap(), ["pm", "uninstall", "com.x"]);
 		assert_eq!(
