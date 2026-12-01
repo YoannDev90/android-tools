@@ -98,8 +98,8 @@ record_state() { # tool version sha256
 	local idx
 	idx="$(state_index "$1" || true)"
 	if [ -n "$idx" ]; then
-		S_VER[$idx]="$2"
-		S_SHA[$idx]="$3"
+		S_VER[idx]="$2"
+		S_SHA[idx]="$3"
 	else
 		S_TOOL[${#S_TOOL[@]}]="$1"
 		S_VER[${#S_VER[@]}]="$2"

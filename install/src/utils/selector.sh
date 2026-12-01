@@ -4,6 +4,7 @@ path_note() {
 	*":$BIN_DIR:"*) return 0 ;;
 	esac
 	warn "$BIN_DIR is not in your PATH — add it:"
+	# shellcheck disable=SC2016 # print a literal $PATH for the user to paste
 	printf '    export PATH="%s:$PATH"   # ~/.bashrc or ~/.zshrc\n' "$BIN_DIR"
 }
 

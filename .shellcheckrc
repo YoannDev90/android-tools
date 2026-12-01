@@ -1,0 +1,3 @@
+shell=bash
+# Installer fragments share variables across `source` boundaries.
+disable=SC1091,SC2034

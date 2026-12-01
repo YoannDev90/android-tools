@@ -190,8 +190,8 @@ record_state() { # tool version sha256
 	local idx
 	idx="$(state_index "$1" || true)"
 	if [ -n "$idx" ]; then
-		S_VER[$idx]="$2"
-		S_SHA[$idx]="$3"
+		S_VER[idx]="$2"
+		S_SHA[idx]="$3"
 	else
 		S_TOOL[${#S_TOOL[@]}]="$1"
 		S_VER[${#S_VER[@]}]="$2"
@@ -383,6 +383,7 @@ path_note() {
 	*":$BIN_DIR:"*) return 0 ;;
 	esac
 	warn "$BIN_DIR is not in your PATH — add it:"
+	# shellcheck disable=SC2016 # print a literal $PATH for the user to paste
 	printf '    export PATH="%s:$PATH"   # ~/.bashrc or ~/.zshrc\n' "$BIN_DIR"
 }
 
