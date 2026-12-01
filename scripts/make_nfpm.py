@@ -27,6 +27,7 @@ def main():
         if tool["category"] == "library":
             continue
         name = tool["name"]
+        binary = tool.get("binary", name)
         config = f"""name: {name}
 arch: {arch}
 platform: linux
@@ -39,8 +40,8 @@ description: |
 license: {tool['license']}
 homepage: https://github.com/YoannDev90/android-tools
 contents:
-  - src: {source}/{name}
-    dst: /usr/bin/{name}
+  - src: {source}/{binary}
+    dst: /usr/bin/{binary}
 """
         path = os.path.join(out_dir, f"{name}.nfpm.yaml")
         with open(path, "w", encoding="utf-8") as f:
