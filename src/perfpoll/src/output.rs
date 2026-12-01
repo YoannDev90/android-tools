@@ -66,6 +66,30 @@ pub struct Summary {
 	pub jank_pct: Option<f64>,
 }
 
+/// Top-level JSON document emitted once at the end of a run.
+#[derive(Serialize)]
+pub struct Document<'a> {
+	pub serial: &'a str,
+	pub interval_ms: u64,
+	pub duration_s: u64,
+	pub elapsed_s: f64,
+	pub samples: &'a [Sample],
+	pub summary: Vec<Summary>,
+}
+
+impl<'a> Document<'a> {
+	pub fn new(
+		serial: &'a str,
+		interval_ms: u64,
+		duration_s: u64,
+		elapsed_s: f64,
+		samples: &'a [Sample],
+		summary: Vec<Summary>,
+	) -> Self {
+		Self { serial, interval_ms, duration_s, elapsed_s, samples, summary }
+	}
+}
+
 fn mean(values: impl Iterator<Item = f64>) -> Option<f64> {
 	let mut sum = 0.0;
 	let mut n = 0u32;
@@ -167,5 +191,44 @@ mod tests {
 		assert!(summary.mah_drained.is_none());
 		assert!(summary.frames.is_none());
 		assert!(summary.jank_pct.is_none());
+	}
+	#[test]
+	fn json_document_carries_samples_and_summary() {
+		let samples = vec![sample(1000)];
+		let summary = summarize("com.example.app", &samples, 1);
+		let doc = Document::new("SER", 1000, 30, 30.5, &samples, vec![summary]);
+		let v: serde_json::Value = serde_json::to_value(&doc).unwrap();
+		assert_eq!(v["serial"], "SER");
+		assert_eq!(v["interval_ms"], 1000);
+		assert_eq!(v["duration_s"], 30);
+		assert_eq!(v["elapsed_s"], 30.5);
+		for key in [
+			"t_ms",
+			"app",
+			"cpu_pct",
+			"pss_kb",
+			"battery_pct",
+			"mah_cum",
+			"mah_delta",
+			"frames",
+			"janky",
+			"fps",
+		] {
+			assert!(v["samples"][0].get(key).is_some(), "missing {key}");
+		}
+		for key in [
+			"app",
+			"samples",
+			"skipped",
+			"avg_cpu_pct",
+			"max_pss_kb",
+			"mah_drained",
+			"frames",
+			"janky",
+			"avg_fps",
+			"jank_pct",
+		] {
+			assert!(v["summary"][0].get(key).is_some(), "missing {key}");
+		}
 	}
 }

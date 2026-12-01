@@ -81,22 +81,47 @@ fn print_text(report: &Report) {
 	}
 }
 
+fn json_report(report: &Report, warn_only: bool) -> serde_json::Value {
+	serde_json::json!({
+		"dead": report.dead,
+		"defined": report.defs,
+		"referenced": report.refs,
+		"total": report.total(),
+		"failed": report.total() > 0 && !warn_only,
+	})
+}
+
 fn print_json(report: &Report, warn_only: bool) -> Result<()> {
-	#[derive(serde::Serialize)]
-	struct JsonReport<'a> {
-		dead: &'a std::collections::BTreeMap<String, Vec<String>>,
-		defined: usize,
-		referenced: usize,
-		total: usize,
-		failed: bool,
-	}
-	let out = JsonReport {
-		dead: &report.dead,
-		defined: report.defs,
-		referenced: report.refs,
-		total: report.total(),
-		failed: report.total() > 0 && !warn_only,
-	};
-	println!("{}", serde_json::to_string_pretty(&out)?);
+	println!("{}", serde_json::to_string_pretty(&json_report(report, warn_only))?);
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use std::collections::BTreeMap;
+
+	fn report() -> Report {
+		let mut dead = BTreeMap::new();
+		dead.insert("drawable".to_string(), vec!["orphan".to_string()]);
+		Report { dead, defs: 3, refs: 2 }
+	}
+
+	#[test]
+	fn json_report_keeps_the_documented_shape() {
+		let v = json_report(&report(), false);
+		for key in ["dead", "defined", "referenced", "total", "failed"] {
+			assert!(v.get(key).is_some(), "missing {key}: {v}");
+		}
+		assert_eq!(v["dead"]["drawable"][0], "orphan");
+		assert_eq!(v["defined"], 3);
+		assert_eq!(v["referenced"], 2);
+		assert_eq!(v["total"], 1);
+		assert_eq!(v["failed"], true);
+	}
+
+	#[test]
+	fn warn_only_never_fails_the_gate() {
+		assert_eq!(json_report(&report(), true)["failed"], false);
+	}
 }

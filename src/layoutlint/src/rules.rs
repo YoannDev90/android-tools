@@ -438,11 +438,18 @@ mod tests {
 		let findings = lint(&nodes, &opts);
 		let j = render_json(&nodes, &opts, &findings, true).unwrap();
 		let v: serde_json::Value = serde_json::from_str(&j).unwrap();
+		for key in ["nodes", "density", "min_touch", "findings", "errors", "warnings", "failed"] {
+			assert!(v.get(key).is_some(), "missing {key}: {v}");
+		}
+		assert_eq!(v["nodes"], 3);
 		assert_eq!(v["density"], 440);
 		assert_eq!(v["min_touch"], 48);
 		assert_eq!(v["warnings"], 1);
 		assert_eq!(v["errors"], 0);
 		assert_eq!(v["failed"], true);
+		assert_eq!(v["findings"][0]["severity"], "warning");
 		assert_eq!(v["findings"][0]["rule"], "touch-size");
+		assert_eq!(v["findings"][0]["bounds"], serde_json::json!([800, 1800, 900, 1892]));
+		assert!(v["findings"][0].get("message").is_some());
 	}
 }

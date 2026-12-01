@@ -1,0 +1,5 @@
+<hierarchy rotation="0">
+  <node index="0" text="Send" resource-id="com.foo:id/send" class="android.widget.Button" package="com.foo" content-desc="" clickable="true" bounds="[800,1800][900,1892]"/>
+  <node index="1" text="Cancel" resource-id="com.foo:id/cancel" class="android.widget.Button" package="com.foo" content-desc="" clickable="true" bounds="[400,1800][700,1960]"/>
+  <node index="2" text="" resource-id="com.foo:id/divider" class="android.view.View" package="com.foo" content-desc="" clickable="false" bounds="[0,1790][1080,1792]"/>
+</hierarchy>

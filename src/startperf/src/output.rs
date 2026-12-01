@@ -177,10 +177,21 @@ mod tests {
 			runs: &o.samples,
 		};
 		let v: serde_json::Value = serde_json::to_value(&report).unwrap();
+		for key in ["mode", "package", "component", "requested_runs", "skipped", "stats", "runs"] {
+			assert!(v.get(key).is_some(), "missing {key}: {v}");
+		}
 		assert_eq!(v["mode"], "cold");
+		assert_eq!(v["package"], "com.foo");
+		assert_eq!(v["component"], "com.foo/.Main");
 		assert_eq!(v["requested_runs"], 3);
 		assert_eq!(v["skipped"], 1);
+		for key in ["n", "min", "median", "mean", "max", "stddev"] {
+			assert!(v["stats"].get(key).is_some(), "missing stats.{key}: {v}");
+		}
 		assert_eq!(v["stats"]["median"], 871.0);
+		for key in ["run", "total_ms", "wait_ms", "this_ms", "launch_state", "brought_to_front"] {
+			assert!(v["runs"][0].get(key).is_some(), "missing runs[0].{key}: {v}");
+		}
 		assert_eq!(v["runs"][0]["total_ms"], 842);
 		assert_eq!(v["runs"][1]["brought_to_front"], true);
 	}

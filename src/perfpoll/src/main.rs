@@ -15,7 +15,7 @@ use clap::Parser;
 
 use adbkit::{pick_serial, Adb};
 
-use output::{summarize, Sample, Summary, CSV_HEADER};
+use output::{summarize, Document, Sample, Summary, CSV_HEADER};
 use parse::{
 	cpu_pct, delta, parse_battery_level, parse_batterystats_mah, parse_gfxinfo,
 	parse_meminfo_pss_kb, parse_pid_ticks, parse_pids, parse_proc_stat_total, parse_user_id,
@@ -288,23 +288,14 @@ fn write_json(
 	elapsed_s: f64,
 	interval_ms: u64,
 ) -> Result<()> {
-	#[derive(serde::Serialize)]
-	struct Document<'a> {
-		serial: &'a str,
-		interval_ms: u64,
-		duration_s: u64,
-		elapsed_s: f64,
-		samples: &'a [Sample],
-		summary: Vec<Summary>,
-	}
-	let doc = Document {
+	let doc = Document::new(
 		serial,
 		interval_ms,
-		duration_s: cli.duration_s,
+		cli.duration_s,
 		elapsed_s,
 		samples,
-		summary: summaries(samples, apps),
-	};
+		summaries(samples, apps),
+	);
 	let text = serde_json::to_string_pretty(&doc)?;
 	match &cli.out {
 		Some(path) => std::fs::write(path, format!("{text}\n"))

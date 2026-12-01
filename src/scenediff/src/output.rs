@@ -123,11 +123,31 @@ mod tests {
 	fn json_carries_every_field_and_nulls_the_bbox_when_identical() {
 		let r = Report::new("a.png", "b.png", &changed(), Some(Path::new("d.png")), 0.0);
 		let v: serde_json::Value = serde_json::from_str(&r.to_json().unwrap()).unwrap();
+		for key in [
+			"a",
+			"b",
+			"width",
+			"height",
+			"compared",
+			"differing",
+			"percent",
+			"bbox",
+			"out",
+			"threshold",
+			"failed",
+		] {
+			assert!(v.get(key).is_some(), "missing {key}: {v}");
+		}
 		assert_eq!(v["a"], "a.png");
+		assert_eq!(v["b"], "b.png");
+		assert_eq!(v["width"], 100);
+		assert_eq!(v["height"], 100);
 		assert_eq!(v["compared"], 10000);
 		assert_eq!(v["differing"], 100);
+		assert_eq!(v["percent"], 1.0);
 		assert_eq!(v["bbox"], serde_json::json!([5, 7, 15, 9]));
 		assert_eq!(v["out"], "d.png");
+		assert_eq!(v["threshold"], 0.0);
 		assert_eq!(v["failed"], true);
 
 		let same = Report::new("a.png", "b.png", &identical(), None, 0.0);

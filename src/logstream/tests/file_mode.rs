@@ -51,7 +51,12 @@ fn file_mode_json_keeps_the_parsed_level_and_timestamp() {
 
 	assert_eq!(out.status.code(), Some(0), "stderr: {}", String::from_utf8_lossy(&out.stderr));
 	let stdout = String::from_utf8_lossy(&out.stdout);
-	assert!(stdout.contains("\"level\":\"error\""), "{stdout}");
-	assert!(stdout.contains("\"tag\":\"AndroidRuntime\""), "{stdout}");
-	assert!(stdout.contains("\"ts_ms\":"), "{stdout}");
+	let line = stdout.lines().next().expect("one JSON line");
+	let v: serde_json::Value = serde_json::from_str(line).expect("JSON line");
+	for key in ["ts", "ts_ms", "time", "pid", "tid", "level", "tag", "msg"] {
+		assert!(v.get(key).is_some(), "missing {key}: {stdout}");
+	}
+	assert_eq!(v["level"], "error");
+	assert_eq!(v["tag"], "AndroidRuntime");
+	assert_eq!(v["msg"], "boom");
 }
