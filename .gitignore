@@ -17,3 +17,7 @@ packaging/arch/*/*.log
 
 # Agent working files (OpenHands memory, scratch)
 .openhands/
+
+# Python bytecode
+__pycache__/
+*.pyc
