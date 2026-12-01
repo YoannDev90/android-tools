@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tool reference
+    url: https://github.com/YoannDev90/android-tools/blob/main/docs/reference.md
+    about: Exit codes and JSON output contracts.
+  - name: Security policy
+    url: https://github.com/YoannDev90/android-tools/blob/main/SECURITY.md
+    about: Report a vulnerability privately.

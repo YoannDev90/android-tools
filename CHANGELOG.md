@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to this workspace. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are the
+crate versions in `Cargo.toml`.
+
+## [Unreleased]
+
+### Added
+
+- `apkctl --json`: one report for the whole run, with per-device `detail`
+  or `error` fields.
+- `uitool dump --json` and `uitool find --json`: hierarchy nodes as
+  machine-readable objects; `find` still exits 1 with an empty report when
+  nothing matches.
+- `logstream --file <path|->` and `--fail-on-crash`: replay saved
+  `logcat -v threadtime` logs or stdin, and fail CI on
+  `AndroidRuntime FATAL EXCEPTION`.
+- `uitool dump --xml <path>`: save the raw hierarchy for
+  `layoutlint --xml`.
+- `docs/reference.md`: exit-code contracts and JSON shapes.
+- Contract tests for `apkctl`/`uitool` argument parsing, exit codes, and
+  the documented JSON outputs.
+- Issue/PR templates, `SECURITY.md`, and CI linting for workflows and
+  installer scripts.
+
+### Changed
+
+- `apkctl clear-cache` uses `pm clear --cache-only` (API 33+), with a
+  `run-as` fallback for debuggable apps; `--global` runs
+  `pm trim-caches 128G`.
+- `logstream` JSON `level` is the lowercase name
+  (`verbose` … `fatal`), matching the documented contract.
+- CI checks that `install/` is regenerated before merging.
+
+### Fixed
+
+- `svg2vd` no longer claims dashed strokes are preserved; dash patterns
+  are reported and drawn solid.
+- Stale `apkctl` skill notes still described the old
+  `pm trim-caches 0 <pkg>` cache command.
+
+## [0.1.0] - 2026-12-01
+
+- Initial workspace: `adbkit` and the adb-based CLI tools.

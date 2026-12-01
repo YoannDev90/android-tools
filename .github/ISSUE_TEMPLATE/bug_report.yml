@@ -1,0 +1,78 @@
+name: Bug report
+description: A tool does something wrong, crashes, or hangs.
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include tokens, keystore passwords, device serials, or proprietary APKs.
+        For a security issue, use the private process in SECURITY.md instead.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - adbkit
+        - apkctl
+        - assetgen
+        - dp2px
+        - iconkit
+        - layoutlint
+        - logstream
+        - perfpoll
+        - resclean
+        - scenediff
+        - startperf
+        - svg2vd
+        - uitool
+        - installer / packaging
+        - other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Output of `cargo --version` does not help here; use the tool version or `git rev-parse --short HEAD`.
+      placeholder: "0.1.0 / ca3d80d"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command, with secrets and serials removed.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exit code and stderr/stdout (redact secrets).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Rust version, adb version, Android API/device/emulator if relevant.
+      placeholder: "Linux, rustc 1.99, adb 35.0.2, emulator API 35"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I ran the command with the latest `main`.
+          required: true

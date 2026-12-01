@@ -1,0 +1,59 @@
+name: Feature request
+description: Propose a new tool, flag, or behavior.
+title: "[feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. Small, focused requests are easier to implement.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - new tool
+        - apkctl
+        - assetgen
+        - dp2px
+        - iconkit
+        - layoutlint
+        - logstream
+        - perfpoll
+        - resclean
+        - scenediff
+        - startperf
+        - svg2vd
+        - uitool
+        - adbkit
+        - installer / packaging / docs
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not do today, or what is unnecessarily painful?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: CLI shape, output, exit codes, and an example if useful.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing flags, other tools, or a script you use today.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and the README.
+          required: true
+        - label: This can be verified without a private account or proprietary app.
+          required: false
