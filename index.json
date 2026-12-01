@@ -465,7 +465,7 @@
       "language": "rust",
       "license": "MIT",
       "description": "UI hierarchy lint — touch targets, overlap, labels, from a uiautomator dump",
-      "long_description": "Lints a uiautomator UI hierarchy for the defects scripts and users trip over: tap targets under 48 dp, two targets stacked on each other, clickable views with no visible label, and labels sitting on nodes that are not tappable while an identical clickable one exists. Reads the dump from a connected device or replays a saved file (no device needed for CI), converts px to dp using the device density, and gates on exit codes: text or JSON report, exit 1 on any finding, --warn-only to opt out.",
+      "long_description": "Lints a uiautomator UI hierarchy for the defects scripts and users trip over: tap targets under 48 dp, two targets stacked on each other, clickable views with no visible label, and labels sitting on nodes that are not tappable while an identical clickable one exists. Reads the dump from a connected device or replays a saved file (no device needed for CI), converts px to dp using the device density, and gates on exit codes: text or JSON report, exit 1 on any finding, --warn-only to opt out, and --baseline/--write-baseline to accept known findings while still failing on new ones.",
       "readme": "src/layoutlint/README.md",
       "license_file": "src/layoutlint/LICENSE",
       "manifest": "src/layoutlint/Cargo.toml",
@@ -490,7 +490,8 @@
         "--device dumps the connected device; --xml replays a saved dump with no device at all (CI)",
         "px→dp using the real screen density (`wm density`, override wins)",
         "Text and JSON reports; exit 1 on any finding for CI, --warn-only to keep exit 0",
-        "--min-touch tunes the 48 dp guidance"
+        "--min-touch tunes the 48 dp guidance",
+        "Baseline: --write-baseline records current findings, --baseline suppresses them and reports baselined count"
       ],
       "dependencies": {
         "adbkit": "0.1 (path)",
@@ -506,7 +507,7 @@
           "rules.rs",
           "device.rs"
         ],
-        "loc": 573
+        "loc": 637
       }
     },
     {
@@ -580,7 +581,7 @@
       "language": "rust",
       "license": "MIT",
       "description": "Dead res/ resource detector for Android projects — CI gate",
-      "long_description": "Finds resources an Android project defines but never uses: walks res/ files and values entries, cross-references them against layouts, menus, manifests, other res/ XML and Kotlin/Java code (R.* / R2.*), and reports the dead ones as text or JSON. Pure source scan — no device, no aapt, no Gradle — with an exit-1 CI gate and --keep patterns for dynamically reached (getIdentifier) resources.",
+      "long_description": "Finds resources an Android project defines but never uses: walks res/ files and values entries, cross-references them against layouts, menus, manifests, other res/ XML and Kotlin/Java code (R.* / R2.*), and reports the dead ones as text or JSON. Pure source scan — no device, no aapt, no Gradle — with an exit-1 CI gate, --keep patterns for dynamically reached (getIdentifier) resources, and --baseline/--write-baseline for accepting known dead resources.",
       "readme": "src/resclean/README.md",
       "license_file": "src/resclean/LICENSE",
       "manifest": "src/resclean/Cargo.toml",
@@ -601,7 +602,8 @@
         "Qualifier- and .9.png-normalized keys; @+id/ defines an id (unused ids are reported), @id/ and R.id. reference one",
         "Style names matched across code and XML (R.style.Theme_X = @style/Theme.X)",
         "tools: preview attributes count as used; attr never reported; getIdentifier() handled via --keep patterns",
-        "Text and JSON reports; exit 1 on any dead resource for CI, --warn-only to opt out"
+        "Text and JSON reports; exit 1 on any dead resource for CI, --warn-only to opt out",
+        "Baseline: --write-baseline records current dead resources, --baseline suppresses them and reports only new ones"
       ],
       "dependencies": {
         "anyhow": "1",
@@ -617,7 +619,7 @@
           "main.rs",
           "scan.rs"
         ],
-        "loc": 543
+        "loc": 607
       }
     },
     {

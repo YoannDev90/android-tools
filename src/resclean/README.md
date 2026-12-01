@@ -28,6 +28,8 @@ resclean app/ --json                    # machine-readable report
 resclean app/ --keep 'string/get'       # ignore getIdentifier() lookups
 resclean app/ --keep 'drawable/ic_' --keep 'string/app_'
 resclean app/ --warn-only               # report but never fail
+resclean app/ --write-baseline dead.txt # accept current dead resources
+resclean app/ --baseline dead.txt       # only fail on NEW dead resources
 ```
 
 `--keep` is a regex matched against `kind/name` (repeatable). Use it for

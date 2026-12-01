@@ -29,6 +29,8 @@ layoutlint --xml dump.xml --density 440      # replay a saved dump (CI)
 layoutlint --xml dump.xml --json             # machine-readable report
 layoutlint --xml dump.xml --min-touch 44     # stricter than 48 dp
 layoutlint --device --warn-only              # report but never fail
+layoutlint --xml dump.xml --write-baseline lint.txt
+layoutlint --xml dump.xml --baseline lint.txt # only new findings fail
 ```
 
 Dump a screen first with `uitool dump --xml dump.xml`, or run

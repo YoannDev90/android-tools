@@ -221,6 +221,7 @@ struct Report<'a> {
 	errors: usize,
 	warnings: usize,
 	failed: bool,
+	baselined: usize,
 }
 
 pub fn render_json(
@@ -228,6 +229,7 @@ pub fn render_json(
 	opts: &Opts,
 	findings: &[Finding],
 	failed: bool,
+	baselined: usize,
 ) -> Result<String, serde_json::Error> {
 	let errors = findings.iter().filter(|f| f.severity == Severity::Error).count();
 	serde_json::to_string_pretty(&Report {
@@ -238,6 +240,7 @@ pub fn render_json(
 		errors,
 		warnings: findings.len() - errors,
 		failed,
+		baselined,
 	})
 }
 
@@ -436,9 +439,18 @@ mod tests {
 		let nodes = parse_hierarchy(SMALL_TARGET);
 		let opts = Opts { min_touch: 48, density: 440 };
 		let findings = lint(&nodes, &opts);
-		let j = render_json(&nodes, &opts, &findings, true).unwrap();
+		let j = render_json(&nodes, &opts, &findings, true, 0).unwrap();
 		let v: serde_json::Value = serde_json::from_str(&j).unwrap();
-		for key in ["nodes", "density", "min_touch", "findings", "errors", "warnings", "failed"] {
+		for key in [
+			"nodes",
+			"density",
+			"min_touch",
+			"findings",
+			"errors",
+			"warnings",
+			"failed",
+			"baselined",
+		] {
 			assert!(v.get(key).is_some(), "missing {key}: {v}");
 		}
 		assert_eq!(v["nodes"], 3);

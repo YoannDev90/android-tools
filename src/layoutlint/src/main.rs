@@ -5,7 +5,8 @@
 mod device;
 mod rules;
 
-use std::path::PathBuf;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use clap::Parser;
@@ -49,6 +50,43 @@ struct Cli {
 	/// Report every finding but always exit 0.
 	#[arg(long)]
 	warn_only: bool,
+
+	/// Suppress findings recorded in FILE; only new findings fail.
+	#[arg(long, value_name = "FILE", conflicts_with = "write_baseline")]
+	baseline: Option<PathBuf>,
+
+	/// Write the current findings to FILE and exit 0.
+	#[arg(long, value_name = "FILE")]
+	write_baseline: Option<PathBuf>,
+}
+
+fn baseline_line(finding: &rules::Finding) -> String {
+	format!("{}\t{:?}\t{}", finding.rule, finding.bounds, finding.message)
+}
+
+fn write_baseline(findings: &[rules::Finding], path: &Path) -> Result<()> {
+	let mut lines: Vec<_> = findings.iter().map(baseline_line).collect();
+	lines.sort();
+	let body = if lines.is_empty() { String::new() } else { format!("{}\n", lines.join("\n")) };
+	std::fs::write(path, body).with_context(|| format!("write {}", path.display()))
+}
+
+fn apply_baseline(
+	findings: Vec<rules::Finding>,
+	path: &Path,
+) -> Result<(Vec<rules::Finding>, usize)> {
+	let text = std::fs::read_to_string(path)
+		.with_context(|| format!("read baseline {}", path.display()))?;
+	let accepted: BTreeSet<&str> = text
+		.lines()
+		.map(str::trim)
+		.filter(|line| !line.is_empty() && !line.starts_with('#'))
+		.collect();
+	let before = findings.len();
+	let findings: Vec<_> =
+		findings.into_iter().filter(|f| !accepted.contains(baseline_line(f).as_str())).collect();
+	let after = findings.len();
+	Ok((findings, before - after))
 }
 
 fn main() {
@@ -90,13 +128,27 @@ fn run(cli: &Cli) -> Result<i32> {
 	let opts = Opts { min_touch: cli.min_touch, density };
 	let findings = lint(&nodes, &opts);
 
+	if let Some(path) = &cli.write_baseline {
+		write_baseline(&findings, path)?;
+		println!("wrote {} baseline entries to {}", findings.len(), path.display());
+		return Ok(0);
+	}
+
+	let (findings, baselined) = match &cli.baseline {
+		Some(path) => apply_baseline(findings, path)?,
+		None => (findings, 0),
+	};
+
 	// Any finding fails, with or without --warn-only: severity orders the
 	// report, it does not decide the gate.
 	let failed = !findings.is_empty() && !cli.warn_only;
 	if cli.json {
-		println!("{}", rules::render_json(&nodes, &opts, &findings, failed)?);
+		println!("{}", rules::render_json(&nodes, &opts, &findings, failed, baselined)?);
 	} else {
 		println!("{}", rules::render_text(&nodes, &opts, &findings));
+		if baselined > 0 {
+			println!("{baselined} baselined finding{}", if baselined == 1 { "" } else { "s" });
+		}
 	}
 	Ok(i32::from(failed))
 }

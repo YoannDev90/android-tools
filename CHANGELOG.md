@@ -8,6 +8,8 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `resclean` and `layoutlint`: `--write-baseline` / `--baseline` accept
+  known findings so CI only fails on new ones.
 - `apkscan`: offline APK audit (AXML manifest, permissions, components,
   size) with JSON output and CI gates for debuggable/dangerous permissions.
 - `perf compare`: regression gate over `perf start`/`perf sample` JSON,
