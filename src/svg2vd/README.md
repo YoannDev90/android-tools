@@ -17,8 +17,9 @@ behind resvg), walk the tree, emit `<vector>` / `<path>` XML.
   `pathData` holds anyway
 - Fills — solid color, `fill-opacity` folded into the `#AARRGGBB`
   alpha byte, `fill-rule: evenOdd` → `android:fillType`
-- Strokes — color, width, linecap, linejoin, miterlimit, dasharray,
-  dashoffset; renderer defaults (butt, miter 4) are omitted, not copied
+- Strokes — color, width, linecap, linejoin, miterlimit; renderer
+  defaults (butt, miter 4) are omitted, not copied. Dash patterns have no
+  VectorDrawable equivalent: they are reported and drawn solid.
 - Transforms — baked into the path coordinates, so any rotation,
   skew or scale is representable (VectorDrawable `<group>` can only do
   translate+rotate+scale around a pivot)
@@ -33,6 +34,7 @@ behind resvg), walk the tree, emit `<vector>` / `<path>` XML.
 |---|---|---|
 | gradient fill/stroke | first stop color | warning |
 | pattern fill/stroke | black | warning |
+| `stroke-dasharray` / `stroke-dashoffset` | solid stroke | warning |
 | group `opacity` | full opacity colors | warning |
 | `filter`, `mask` | ignored | — |
 | `<text>` | skipped (no font support) | — |
