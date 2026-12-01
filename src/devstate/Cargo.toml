@@ -1,0 +1,18 @@
+[package]
+name = "devstate"
+version = "0.1.0"
+edition = "2021"
+description = "Snapshot a connected Android device — build, battery, memory, storage, screen and foreground app"
+license = "MIT"
+repository.workspace = true
+
+[[bin]]
+name = "devstate"
+path = "src/main.rs"
+
+[dependencies]
+adbkit = { path = "../adbkit", version = "0.1.0" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

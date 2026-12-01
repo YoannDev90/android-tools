@@ -43,7 +43,7 @@ jobs:
         env:
           PACKAGES: ${{ inputs.packages }}
         run: |
-          all="apkctl assetgen dp2px iconkit layoutlint logstream android-perf resclean scenediff svg2vd uitool"
+          all="apkctl assetgen devstate dp2px iconkit layoutlint logstream android-perf resclean scenediff svg2vd uitool"
           chosen="${PACKAGES//,/ }"
           if [ -z "${chosen// /}" ]; then chosen="$all"; fi
           for p in $chosen; do

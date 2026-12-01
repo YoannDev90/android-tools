@@ -190,7 +190,7 @@
           "main.rs",
           "cmds.rs"
         ],
-        "loc": 627
+        "loc": 633
       }
     },
     {
@@ -242,6 +242,57 @@
           "gen.rs"
         ],
         "loc": 961
+      }
+    },
+    {
+      "id": "devstate",
+      "name": "devstate",
+      "path": "src/devstate",
+      "version": "0.1.0",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "Snapshot a connected Android device — build, battery, memory, storage, screen and foreground app",
+      "long_description": "One read-only snapshot of a connected Android device: manufacturer/model, Android release and API level, ABI and build type, battery level/status/temperature, memory and /data storage, screen resolution and density, foreground package, wake state, thermal status, and debuggable/rooted flags. Every value is optional when the device or Android version does not report it. Use --json for a stable object, or --all to snapshot every connected device as a JSON array.",
+      "readme": "src/devstate/README.md",
+      "license_file": "src/devstate/LICENSE",
+      "manifest": "src/devstate/Cargo.toml",
+      "entrypoint": "src/devstate/src/main.rs",
+      "category": "development",
+      "tags": [
+        "android",
+        "adb",
+        "device",
+        "diagnostics",
+        "battery",
+        "memory",
+        "storage",
+        "json",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH",
+        "device": "Connected device/emulator with USB debugging authorized"
+      },
+      "features": [
+        "Single read-only snapshot: build, ABI, battery, memory, /data storage, screen, foreground app, thermal status",
+        "One JSON object with --json; --all returns an array for every connected device",
+        "Unknown values are null, never fabricated",
+        "Uses one getprop call plus targeted dumpsys reads; no root or device-side install required"
+      ],
+      "dependencies": {
+        "adbkit": "0.1 (path)",
+        "anyhow": "1",
+        "clap": "4",
+        "serde": "1",
+        "serde_json": "1"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs"
+        ],
+        "loc": 438
       }
     },
     {

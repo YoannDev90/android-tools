@@ -8,6 +8,8 @@ crate versions in `Cargo.toml`.
 
 ### Added
 
+- `devstate`: one-shot read-only device snapshot (build, battery, memory,
+  storage, screen, foreground app, thermal state) with `--json` and `--all`.
 - `apkctl install`, `install-multiple`, `grant`, and `revoke`; install
   supports reinstall, downgrade, grant-all, test-only, and per-user flags.
 - `apkctl --json`: one report for the whole run, with per-device `detail`
