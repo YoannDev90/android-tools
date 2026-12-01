@@ -1,4 +1,5 @@
 use std::io::{BufRead, BufReader};
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
@@ -54,39 +55,63 @@ pub fn spawn_logcat(serial: &str, clear: bool, tx: Sender<Event>) -> Result<Arc<
 
 	let lc = Arc::clone(&handle);
 	std::thread::spawn(move || {
-		let mut last: Option<Record> = None;
-		for line in BufReader::new(stdout).lines() {
-			let Ok(line) = line else { break };
-			match parse_threadtime(&line) {
-				Ok(Some(rec)) => {
-					if let Some(prev) = last.replace(rec) {
-						if tx.send(Event::Record(prev)).is_err() {
-							break;
-						}
-					}
-				}
-				Ok(None) => {
-					// continuation (stacktrace) or banner line → append to prev
-					if !line.starts_with("---------") {
-						if let Some(prev) = last.as_mut() {
-							prev.msg.push('\n');
-							prev.msg.push_str(&line);
-						}
-					}
-				}
-				Err(e) => {
-					let _ = tx.send(Event::ParseError(e.to_string()));
-				}
-			}
-		}
-		if let Some(prev) = last {
-			let _ = tx.send(Event::Record(prev));
-		}
+		feed_records(&mut BufReader::new(stdout), &tx);
 		lc.kill();
 		let _ = tx.send(Event::LogcatExited);
 	});
 
 	Ok(handle)
+}
+
+/// Read a saved `logcat -v threadtime` stream (or stdin when `path` is `-`)
+/// into `tx`; sends [`Event::FileExited`] at EOF.
+pub fn spawn_file(path: &Path, tx: Sender<Event>) -> Result<()> {
+	let mut reader: Box<dyn BufRead + Send> = if path == Path::new("-") {
+		Box::new(BufReader::new(std::io::stdin()))
+	} else {
+		Box::new(BufReader::new(
+			std::fs::File::open(path).with_context(|| format!("open {}", path.display()))?,
+		))
+	};
+	std::thread::spawn(move || {
+		feed_records(&mut *reader, &tx);
+		let _ = tx.send(Event::FileExited);
+	});
+	Ok(())
+}
+
+/// Parse a threadtime stream: continuation lines are folded into the
+/// previous record, and each complete record is forwarded once the next one
+/// begins (or at EOF). Shared by live logcat and `--file`.
+fn feed_records(reader: &mut dyn BufRead, tx: &Sender<Event>) {
+	let mut last: Option<Record> = None;
+	for line in reader.lines() {
+		let Ok(line) = line else { break };
+		match parse_threadtime(&line) {
+			Ok(Some(rec)) => {
+				if let Some(prev) = last.replace(rec) {
+					if tx.send(Event::Record(prev)).is_err() {
+						return;
+					}
+				}
+			}
+			Ok(None) => {
+				// continuation (stacktrace) or banner line → append to prev
+				if !line.starts_with("---------") {
+					if let Some(prev) = last.as_mut() {
+						prev.msg.push('\n');
+						prev.msg.push_str(&line);
+					}
+				}
+			}
+			Err(e) => {
+				let _ = tx.send(Event::ParseError(e.to_string()));
+			}
+		}
+	}
+	if let Some(prev) = last {
+		let _ = tx.send(Event::Record(prev));
+	}
 }
 
 /// Poll the app pid every `every` ms; send [`Event::PidChanged`] on change.
@@ -117,6 +142,8 @@ pub enum Event {
 	Record(Record),
 	PidChanged(Option<u32>),
 	LogcatExited,
+	/// A `--file` stream reached EOF.
+	FileExited,
 	/// A line failed to parse (malformed logcat output); string is the reason.
 	ParseError(String),
 }

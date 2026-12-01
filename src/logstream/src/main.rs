@@ -73,39 +73,58 @@ struct Cli {
 	/// banner lines (works with any mode, including --json).
 	#[arg(short, long)]
 	out: Option<std::path::PathBuf>,
+
+	/// Read a saved `logcat -v threadtime` stream instead of a live device.
+	/// `-` reads stdin. Conflicts with device flags.
+	#[arg(long, value_name = "FILE", conflicts_with_all = ["serial", "package", "clear"])]
+	file: Option<std::path::PathBuf>,
+
+	/// Exit 1 if a fatal crash was seen; with --plain/--json, stop at it.
+	#[arg(long)]
+	fail_on_crash: bool,
 }
 
 fn main() -> Result<()> {
 	let cli = Cli::parse();
-
-	let serial = pick_serial(cli.serial.as_deref())?;
-	// Package is optional: without one, stream every process (no pid filter).
-	let package = match cli.package.as_deref() {
-		Some(pkg) => Some(adb::resolve_package(&serial, pkg)?),
-		None => None,
-	};
 	let min_level = Level::from_str(&cli.level).context("--level must be one of v/d/i/w/e/f")?;
 
-	let pid_mode = if cli.all || package.is_none() { PidMode::All } else { PidMode::App };
-
 	let (tx, rx) = mpsc::channel();
-	let logcat = adb::spawn_logcat(&serial, cli.clear, tx.clone())?;
-	// The slot returned by the watcher *is* the shared slot (its thread holds
-	// a clone and writes through it).
-	let pid_slot: PidSlot = match &package {
-		Some(pkg) => {
-			let slot =
-				adb::spawn_pid_watcher(serial.clone(), pkg.clone(), tx, Duration::from_millis(700));
-			// Seed the current pid so the header is correct from frame 1.
-			if let Some(pid) = adb::pid_of(&serial, pkg) {
-				*log_slot_lock(&slot) = Some(pid);
+	let mut live = None;
+	let (package, pid_slot): (String, PidSlot) = if let Some(path) = &cli.file {
+		adb::spawn_file(path, tx)?;
+		(String::new(), std::sync::Arc::new(std::sync::Mutex::new(None)))
+	} else {
+		let serial = pick_serial(cli.serial.as_deref())?;
+		// Package is optional: without one, stream every process (no pid filter).
+		let package = match cli.package.as_deref() {
+			Some(pkg) => Some(adb::resolve_package(&serial, pkg)?),
+			None => None,
+		};
+		live = Some(adb::spawn_logcat(&serial, cli.clear, tx.clone())?);
+		// The slot returned by the watcher *is* the shared slot (its thread holds
+		// a clone and writes through it).
+		let pid_slot: PidSlot = match &package {
+			Some(pkg) => {
+				let slot = adb::spawn_pid_watcher(
+					serial.clone(),
+					pkg.clone(),
+					tx,
+					Duration::from_millis(700),
+				);
+				// Seed the current pid so the header is correct from frame 1.
+				if let Some(pid) = adb::pid_of(&serial, pkg) {
+					*log_slot_lock(&slot) = Some(pid);
+				}
+				slot
 			}
-			slot
-		}
-		None => std::sync::Arc::new(std::sync::Mutex::new(None)),
+			None => std::sync::Arc::new(std::sync::Mutex::new(None)),
+		};
+		(package.unwrap_or_default(), pid_slot)
 	};
 
-	let mut filter = Filter::new(pid_mode, package.clone().unwrap_or_default());
+	let pid_mode = if cli.all || package.is_empty() { PidMode::All } else { PidMode::App };
+
+	let mut filter = Filter::new(pid_mode, package.clone());
 	filter.min_level = min_level;
 	filter.allow = cli.tags.clone();
 	filter.deny = cli.skips.clone();
@@ -123,15 +142,21 @@ fn main() -> Result<()> {
 
 	let mode_plain = cli.plain || cli.json || !std::io::stdout().is_terminal();
 
-	let package = package.unwrap_or_default();
 	let result = if mode_plain {
 		run_plain(&cli, filter, &rx, &pid_slot, &mut out_file, &package)
 	} else {
 		run_tui(filter, &rx, &pid_slot, &package, &mut out_file, cli.buffer)
 	};
 
-	logcat.kill();
-	result
+	if let Some(lc) = &live {
+		lc.kill();
+	}
+	let crashed = result?;
+	if cli.fail_on_crash && crashed {
+		eprintln!("logstream: fatal crash detected");
+		std::process::exit(1);
+	}
+	Ok(())
 }
 
 type PidSlot = std::sync::Arc<std::sync::Mutex<Option<u32>>>;
@@ -164,12 +189,13 @@ fn run_plain(
 	pid_slot: &PidSlot,
 	out_file: &mut Option<std::io::BufWriter<std::fs::File>>,
 	package: &str,
-) -> Result<()> {
+) -> Result<bool> {
 	let color = !cli.json && std::io::stdout().is_terminal();
 	let mut renderer = PlainRenderer::new(color);
 	let mut raw = std::io::stdout().lock();
 	let mut last_pid = *log_slot_lock(pid_slot);
 	let mut exited = false;
+	let mut crashed = false;
 
 	while let Ok(ev) = rx.recv() {
 		if handle_event_plain(
@@ -184,11 +210,13 @@ fn run_plain(
 			&mut last_pid,
 			&mut exited,
 			cli.json,
+			cli.fail_on_crash,
+			&mut crashed,
 		)? {
 			break;
 		}
 	}
-	Ok(())
+	Ok(crashed)
 }
 
 /// Returns Ok(true) when the loop should stop.
@@ -205,14 +233,19 @@ fn handle_event_plain(
 	last_pid: &mut Option<u32>,
 	exited: &mut bool,
 	json: bool,
+	fail_on_crash: bool,
+	crashed: &mut bool,
 ) -> Result<bool> {
 	match ev {
 		adb::Event::Record(rec) => {
 			// Refresh pid set from the shared slot (cheap, accumulating).
 			let mode = filter.pid_mode;
 			refresh_pids(filter, pid_slot, mode);
-			let is_crash = rec.tag == "AndroidRuntime" && rec.msg.contains("FATAL EXCEPTION");
+			let is_crash = is_fatal_crash(&rec);
 			let at = rec.epoch_ms;
+			if is_crash && filter.matches_pid(&rec) {
+				*crashed = true;
+			}
 			let kept = filter.keep(&rec);
 			if kept {
 				let e = buffer_entry(rec);
@@ -235,6 +268,9 @@ fn handle_event_plain(
 					renderer.write_to(raw, &e)?;
 				}
 				write_banner_note(out_file, &e.record.msg)?;
+			}
+			if *crashed && fail_on_crash {
+				return Ok(true);
 			}
 		}
 		adb::Event::PidChanged(pid) => {
@@ -283,9 +319,14 @@ fn handle_event_plain(
 			}
 			return Ok(true);
 		}
+		adb::Event::FileExited => return Ok(true),
 		adb::Event::ParseError(_) => {}
 	}
 	Ok(false)
+}
+
+fn is_fatal_crash(rec: &parse::Record) -> bool {
+	rec.tag == "AndroidRuntime" && rec.msg.contains("FATAL EXCEPTION")
 }
 
 fn buffer_entry(rec: parse::Record) -> buffer::Entry {
@@ -338,7 +379,7 @@ fn run_tui(
 	package: &str,
 	out_file: &mut Option<std::io::BufWriter<std::fs::File>>,
 	buffer_cap: usize,
-) -> Result<()> {
+) -> Result<bool> {
 	use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
 	use crossterm::execute;
 	use crossterm::terminal::{EnterAlternateScreen, LeaveAlternateScreen};
@@ -367,13 +408,16 @@ fn run_tui(
 	}
 
 	let mut last_pid = *log_slot_lock(pid_slot);
-	let result = event_loop(&mut app, &mut terminal, rx, pid_slot, out_file, &mut last_pid);
+	let mut crashed = false;
+	let result =
+		event_loop(&mut app, &mut terminal, rx, pid_slot, out_file, &mut last_pid, &mut crashed);
 
 	// Teardown — always restore the terminal, whatever happened above.
 	let _ = execute!(terminal.backend_mut(), LeaveAlternateScreen, DisableMouseCapture);
 	let _ = terminal.show_cursor();
 	let _ = crossterm::terminal::disable_raw_mode();
-	result
+	result?;
+	Ok(crashed)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -384,6 +428,7 @@ fn event_loop<B: ratatui::backend::Backend>(
 	pid_slot: &PidSlot,
 	out_file: &mut Option<std::io::BufWriter<std::fs::File>>,
 	last_pid: &mut Option<u32>,
+	crashed: &mut bool,
 ) -> Result<()> {
 	loop {
 		// Drain a bounded batch of stream events. An unbounded drain would
@@ -402,8 +447,10 @@ fn event_loop<B: ratatui::backend::Backend>(
 					let mode = app.filter.pid_mode;
 					refresh_pids(&mut app.filter, pid_slot, mode);
 					app.not_running = log_slot_lock(pid_slot).is_none() && mode == PidMode::App;
-					let is_crash =
-						rec.tag == "AndroidRuntime" && rec.msg.contains("FATAL EXCEPTION");
+					let is_crash = is_fatal_crash(&rec);
+					if is_crash && app.filter.matches_pid(&rec) {
+						*crashed = true;
+					}
 					let kept = app.filter.keep(&rec);
 					if kept {
 						if let Some(f) = out_file.as_mut() {
@@ -448,6 +495,9 @@ fn event_loop<B: ratatui::backend::Backend>(
 				}
 				adb::Event::LogcatExited => {
 					app.status = "logcat exited (device disconnected?)".into();
+				}
+				adb::Event::FileExited => {
+					app.status = "end of file".into();
 				}
 				adb::Event::ParseError(msg) => {
 					app.status = format!("parse: {msg}");

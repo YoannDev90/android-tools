@@ -345,7 +345,7 @@
       "language": "rust",
       "license": "MIT",
       "description": "Live Android log streamer - logcat, but actually nice",
-      "long_description": "Streams `adb logcat` (threadtime, main/system/crash buffers) filtered to one app package, with a ratatui TUI (search, level/tag filters, pid tracking, crash and restart banners) plus plain and JSONL output modes for piping.",
+      "long_description": "Streams `adb logcat` (threadtime, main/system/crash buffers) filtered to one app package, with a ratatui TUI (search, level/tag filters, pid tracking, crash and restart banners) plus plain and JSONL output modes for piping. Replays saved threadtime files or stdin (`--file`) with the same filters, and `--fail-on-crash` turns a fatal crash into exit 1 for CI.",
       "readme": "src/logstream/README.md",
       "license_file": "src/logstream/LICENSE",
       "manifest": "src/logstream/Cargo.toml",
@@ -370,7 +370,9 @@
         "Crash / start / restart / died banners (AndroidRuntime FATAL EXCEPTION detection)",
         "Stack-trace continuation lines merged into the record",
         "Live TUI with regex search, level and tag filters",
-        "JSONL and plain modes for scripts, optional file mirror"
+        "JSONL and plain modes for scripts, optional file mirror",
+        "Replay saved threadtime logs or stdin (--file) with the same filters",
+        "CI-friendly --fail-on-crash exit status"
       ],
       "dependencies": {
         "adbkit": "0.1 (path)",
@@ -393,7 +395,7 @@
           "render.rs",
           "tui.rs"
         ],
-        "loc": 2444
+        "loc": 2521
       }
     },
     {

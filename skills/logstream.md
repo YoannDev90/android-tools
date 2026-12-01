@@ -1,11 +1,11 @@
 ---
 name: logstream
-description: Live Android log streamer — `logcat`, but actually nice.
+description: Live Android log streamer and saved-log replayer — `logcat`, but actually nice.
 ---
 
 # logstream
 
-Live Android log streamer — `logcat`, but actually nice.
+Live Android log streamer and saved-log replayer — `logcat`, but actually nice.
 
 ## When to use
 
@@ -23,6 +23,11 @@ logstream -p com.example.myapp --skip Choreographer
 logstream -p com.example.myapp --json | jq .
 logstream -p com.example.myapp --plain -o run.log
 logstream -p com.example.myapp --clear      # drop the buffer first
+
+logstream --file run.log --plain             # replay a saved threadtime log
+logstream --file run.log --json | jq .
+logstream --file run.log --fail-on-crash     # CI: exit 1 on FATAL EXCEPTION
+adb logcat -d | logstream --file - --plain   # read stdin
 ```
 
 Package resolution tries `<pkg>` then `<pkg>.debug`, so release/debug builds
@@ -44,12 +49,15 @@ work with the same flag. With several devices attached, pass `-s <serial>`.
 | `--json` | off | One JSON object per record (JSONL) |
 | `--plain` | off | Plain colored output, no TUI (auto when stdout is not a TTY) |
 | `-o, --out <PATH>` | — | Mirror everything shown (raw records + `[logstream]` banner lines), any mode |
+| `--file <FILE>` | — | Replay a saved threadtime stream (`-` = stdin); conflicts with device flags |
+| `--fail-on-crash` | off | Exit 1 on a fatal crash; plain/JSON stop at the crash record |
 
 ### Modes
 
 - **TUI** (default on a TTY): interactive view, mouse scroll supported.
 - **`--plain`**: colored line output for terminals/pipes.
-- **`--json`**: JSONL, one record per line (`epoch_ms`, `time`, `pid`, `tid`, `level`, `tag`, `msg`) — for `jq`, `grep`, log shippers.
+- **`--json`**: JSONL, one record per line (`ts`, `ts_ms`, `time`, `pid`, `tid`, `level`, `tag`, `msg`) — for `jq`, `grep`, log shippers.
+- **File replay (`--file`)**: same filters and output over a saved file or stdin, with no device.
 - Any mode can mirror to a file with `-o`.
 
 ### TUI keys
@@ -70,4 +78,6 @@ work with the same flag. With several devices attached, pass `-s <serial>`.
 ## Notes
 
 - Run `logstream --help` for the full option list.
-- Device-touching commands need `adb` on PATH and an authorized device unless noted.
+- `--file` needs no device and exits 0 at EOF.
+- `--fail-on-crash` exits 1 on `AndroidRuntime` `FATAL EXCEPTION`; plain/JSON stop at the record.
+- Device-touching modes need `adb` on PATH and an authorized device.

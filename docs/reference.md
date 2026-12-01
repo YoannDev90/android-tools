@@ -29,7 +29,7 @@ share exit `1`:
 | Code | Meaning |
 |------|---------|
 | `0` | Success |
-| `1` | Any failure, including no match and runtime errors |
+| `1` | Any failure, including no match and runtime errors; `logstream --fail-on-crash` also exits 1 when a fatal crash was seen |
 
 `adbkit` is a library and has no binary exit code.
 
@@ -52,7 +52,7 @@ lines of a stack trace are folded into the `msg` string with `\n`.
   "time": "14:22:33.456",
   "pid": 1234,
   "tid": 5678,
-  "level": "E",
+  "level": "error",
   "tag": "AndroidRuntime",
   "msg": "FATAL EXCEPTION: main\n\tat com.example.Main.onCreate(Main.kt:42)"
 }
@@ -60,8 +60,8 @@ lines of a stack trace are folded into the `msg` string with `\n`.
 
 `ts` is the logcat civil time with millisecond precision (no timezone
 suffix), `ts_ms` is the parsed epoch in milliseconds, `time` is the raw
-`HH:MM:SS.mmm`, `level` is one of `V D I W E F`, and `tag`/`msg` are the
-parsed fields.
+`HH:MM:SS.mmm`, `level` is one of `verbose debug info warn error fatal`,
+and `tag`/`msg` are the parsed fields.
 
 ### `perfpoll --json`
 
