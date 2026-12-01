@@ -54,7 +54,7 @@ fn run(cli: &Cli) -> Result<i32> {
 
 	let report = scan(&cli.path, &keep)?;
 	if cli.json {
-		print_json(&report)?;
+		print_json(&report, cli.warn_only)?;
 	} else {
 		print_text(&report);
 	}
@@ -81,7 +81,7 @@ fn print_text(report: &Report) {
 	}
 }
 
-fn print_json(report: &Report) -> Result<()> {
+fn print_json(report: &Report, warn_only: bool) -> Result<()> {
 	#[derive(serde::Serialize)]
 	struct JsonReport<'a> {
 		dead: &'a std::collections::BTreeMap<String, Vec<String>>,
@@ -95,7 +95,7 @@ fn print_json(report: &Report) -> Result<()> {
 		defined: report.defs,
 		referenced: report.refs,
 		total: report.total(),
-		failed: report.total() > 0,
+		failed: report.total() > 0 && !warn_only,
 	};
 	println!("{}", serde_json::to_string_pretty(&out)?);
 	Ok(())
