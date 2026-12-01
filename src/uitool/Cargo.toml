@@ -18,3 +18,4 @@ clap = { version = "4", features = ["derive"] }
 # rav1e, which drags libfuzzer-sys and a C/asm build for nothing — we only
 # touch PNG (save+decode), JPEG (encode+decode) and WebP (save).
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde_json = "1"

@@ -18,8 +18,10 @@ Practical Android UI driver — dump, find, tap, shot over `adb`.
 uitool wake                                  # wake + dismiss keyguard + collapse status bar
 uitool dump                                  # text [bounds] * per labeled node
 uitool dump --xml dump.xml                   # also save raw XML for layoutlint
+uitool dump --json                           # nodes as machine-readable JSON
 uitool find "Settings"                       # matching nodes (bounds + center), exit 1 if none
 uitool find "Settings" --clickable           # clickable matches only
+uitool find "Settings" --json                # matches as JSON (empty report still exits 1)
 uitool wait "Aperçu" -t 20                  # poll until the node appears
 uitool tap 978 2316                          # tap by coordinates
 uitool tap "Aperçu"                          # tap by label (center of the node)
@@ -44,8 +46,8 @@ connected it is picked automatically.
 | Command | Arguments | Description |
 |---------|-----------|-------------|
 | `wake` | — | Wake + dismiss keyguard + collapse status bar |
-| `dump` | `[--xml <path>]` | One line per labeled node: `text [x1,y1,x2,y2]` (`*` = clickable); `--xml` also writes the raw hierarchy for `layoutlint --xml` |
-| `find` | `<query> [--clickable]` | Case-insensitive substring on text/content-desc. Prints `[bounds] cx= cy= clickable=`; **exit 1 if no match** |
+| `dump` | `[--xml <path>] [--json]` | One line per labeled node: `text [x1,y1,x2,y2]` (`*` = clickable); `--xml` also writes the raw hierarchy for `layoutlint --xml`, `--json` prints a JSON report |
+| `find` | `<query> [--clickable] [--json]` | Case-insensitive substring on text/content-desc. Prints `[bounds] cx= cy= clickable=`; `--json` prints a report, **exit 1 if no match** |
 | `wait` | `<query> [-t/--timeout <secs>]` | Poll the dump until a match (default 10 s), print its bounds |
 | `tap` | `<x> <y>` or `<label>` `[-d/--duration <ms>]` | Tap by coordinates, or by label (center of best match). `0` (default) = quick tap, `>0` holds the press |
 | `long-press` | `<query> [-d/--duration <ms>]` | Long-press a label (default 600 ms) |
@@ -56,6 +58,13 @@ connected it is picked automatically.
 | `key` | `<CODE>` | `KEYCODE_HOME` or numeric code |
 | `input` | `<text>` | Type text |
 | `stop` | `<pkg>` | Force-stop a package |
+
+### JSON output
+
+`dump --json` returns `serial`, `count`, and `nodes`. `find --json` returns
+`serial`, `query`, `clickable`, `count`, and `matches`. Each node carries
+`text`, `desc`, `id`, `label`, `clickable`, `self_clickable`, `bounds`,
+`cx`, and `cy`. `find` prints its empty report before exiting 1.
 
 ### Screenshot notes
 

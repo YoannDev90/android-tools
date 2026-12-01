@@ -37,6 +37,8 @@ apkctl open 'myapp://detail/7'            # am start -a VIEW -d
 
 apkctl --all kill com.example.app         # every connected device
 apkctl -s SERIAL1 -s SERIAL2 restart com.example.app
+
+apkctl --json --all kill com.example.app  # one report object, machine-readable
 ```
 
 | Subcommand | Device command | Notes |
@@ -54,6 +56,24 @@ Output is one line per device; with several devices each line is
 prefixed `[serial]`. A device that fails gets its error line on stderr
 and the run still continues on the others — the exit code is 1 if **any**
 device failed, 0 only when all succeeded.
+
+With `--json`, stdout is a single pretty-printed report instead:
+
+```json
+{
+  "action": "kill",
+  "target": "com.example.app",
+  "ok": false,
+  "results": [
+    {"serial": "emulator-5554", "ok": true, "detail": "stopped"},
+    {"serial": "R58M12345", "ok": false, "error": "device offline"}
+  ]
+}
+```
+
+`target` is `*` for `clear-cache --global`. The exit code is unchanged,
+so `--json` can be used in CI without parsing text. See
+[the reference](../../docs/reference.md#apkctl---json) for the exact contract.
 
 ### Notes
 

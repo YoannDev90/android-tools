@@ -202,3 +202,69 @@ exit contract and is `false` under `--warn-only`.
 `skipped` counts runs excluded from the stats; `runs` holds only measured
 runs. `wait_ms`, `this_ms`, and `launch_state` are `null` when the release
 did not report them.
+
+### `apkctl --json`
+
+One document for the whole run, regardless of the number of devices.
+`detail` appears on success; `error` appears on failure. Both are omitted
+when absent.
+
+```json
+{
+  "action": "kill",
+  "target": "com.example.app",
+  "ok": false,
+  "results": [
+    {"serial": "emulator-5554", "ok": true, "detail": "stopped"},
+    {"serial": "R58M12345", "ok": false, "error": "device offline"}
+  ]
+}
+```
+
+`action` is one of `clear-data`, `clear-cache`, `kill`, `restart`,
+`uninstall`, `settings`, `open`. `target` is the package or URI, or `*`
+for `clear-cache --global`. `ok` is true only when every device succeeded;
+the process exit code follows the same rule.
+
+### `uitool --json`
+
+`uitool dump --json` returns the hierarchy as a node array:
+
+```json
+{
+  "serial": "emulator-5554",
+  "count": 1,
+  "nodes": [
+    {
+      "text": "Save",
+      "desc": "",
+      "id": "com.example:id/save",
+      "label": "Save",
+      "clickable": true,
+      "self_clickable": true,
+      "bounds": [800, 1800, 900, 1892],
+      "cx": 850,
+      "cy": 1846
+    }
+  ]
+}
+```
+
+`uitool find --json` uses the same node objects under `matches`, plus the
+query:
+
+```json
+{
+  "serial": "emulator-5554",
+  "query": "Save",
+  "clickable": true,
+  "count": 0,
+  "matches": []
+}
+```
+
+`clickable` is true when the node itself or an ancestor is clickable;
+`self_clickable` is the node's own attribute. `bounds`, `cx`, and `cy` are
+`null` when Android did not report a position. `find` prints the empty
+report before exiting `1`, so scripts can tell “no match” from a device
+error (which has no JSON on stdout).

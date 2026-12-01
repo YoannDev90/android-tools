@@ -17,7 +17,7 @@ App lifecycle over adb — clear data, restart, kill, uninstall, open deep links
 ```bash
 apkctl kill com.example.app               # force-stop (not running = OK)
 apkctl clear-data com.example.app         # pm clear: data + cache
-apkctl clear-cache com.example.app        # pm trim-caches 0
+apkctl clear-cache com.example.app        # pm clear --cache-only (API 33+)
 apkctl restart com.example.app            # force-stop + relaunch, launcher resolved
 apkctl uninstall com.example.app          # pm uninstall
 apkctl settings com.example.app           # open App info in Settings
@@ -25,12 +25,14 @@ apkctl open 'myapp://detail/7'            # am start -a VIEW -d
 
 apkctl --all kill com.example.app         # every connected device
 apkctl -s SERIAL1 -s SERIAL2 restart com.example.app
+
+apkctl --json --all kill com.example.app  # one report object, machine-readable
 ```
 
 | Subcommand | Device command | Notes |
 |------------|----------------|-------|
 | `clear-data <pkg>` | `pm clear <pkg>` | wipes data **and** cache |
-| `clear-cache <pkg>` | `pm trim-caches 0 <pkg>` | the Storage "clear cached data" path |
+| `clear-cache <pkg>` | `pm clear --cache-only <pkg>` | per-app cache; API 33+, `run-as` fallback |
 | `kill <pkg>` | `am force-stop <pkg>` | not running is a success |
 | `restart <pkg>` | `force-stop` + `am start -n <launcher>` | launcher resolved at run time |
 | `uninstall <pkg>` | `pm uninstall <pkg>` | permanent, no `-k`/`--user` |
@@ -42,6 +44,9 @@ prefixed `[serial]`. A device that fails gets its error line on stderr
 and the run still continues on the others — the exit code is 1 if **any**
 device failed, 0 only when all succeeded.
 
+`--json` prints one report object (`action`, `target`, `ok`, `results`),
+with `detail` on success and `error` on failure. Exit codes do not change.
+
 ### Notes
 
 - Package names and URIs are **validated, never interpolated**: `;`,
@@ -52,12 +57,12 @@ device failed, 0 only when all succeeded.
   declares, not a hardcoded `.MainActivity`.
 - `kill` on an app that is not running succeeds: `am force-stop` is
   idempotent, which is what makes it usable as a test fixture teardown.
-- `clear-cache` goes through `pm trim-caches 0 <pkg>` — the same
-  PackageManager cache deletion Settings → Storage → "clear cached data"
-  does (SD Maid makes the same call, through Shizuku). The
-  `pm clear --cache-only` flag stalls outright on some builds (seen on
-  HyperOS/MIUI: no dialog appears, focus never leaves the launcher), so
-  it is not used.
+- `clear-cache` uses `pm clear --cache-only <pkg>` (API 33+). If it fails
+  or stalls (seen on some HyperOS/MIUI builds), it falls back to
+  `run-as <pkg> rm -rf cache code_cache` for debuggable apps. On older
+  releases with a non-debuggable app there is no per-app shell command;
+  the error points at `apkctl settings <pkg>`. `--global` runs
+  `pm trim-caches 128G` and is device-wide.
 - Every device command has a 10s deadline: a stalled `adb shell`
   becomes an error on that device, never a CLI that never returns.
 - `settings` opens the App info page — the manual route to the cache

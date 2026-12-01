@@ -94,6 +94,8 @@ dependencies = [
  "adbkit",
  "anyhow",
  "clap",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2232,6 +2234,7 @@ dependencies = [
  "anyhow",
  "clap",
  "image",
+ "serde_json",
 ]
 
 [[package]]

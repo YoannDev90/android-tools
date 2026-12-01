@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 
-use adbkit::hierarchy::{find_nodes, parse_hierarchy};
+use adbkit::hierarchy::{find_nodes, parse_hierarchy, Node};
 use adbkit::{pick_serial, Adb};
 
 use shot::ShotOpts;
@@ -34,6 +34,9 @@ enum Cmd {
 		/// Also write the raw hierarchy XML here (for `layoutlint --xml`).
 		#[arg(long, value_name = "PATH")]
 		xml: Option<PathBuf>,
+		/// Machine-readable JSON on stdout.
+		#[arg(long)]
+		json: bool,
 	},
 	/// Find nodes matching text/content-desc (case-insensitive substring). Exit 1 if none.
 	Find {
@@ -42,6 +45,9 @@ enum Cmd {
 		/// Only clickable nodes.
 		#[arg(long)]
 		clickable: bool,
+		/// Machine-readable JSON on stdout.
+		#[arg(long)]
+		json: bool,
 	},
 	/// Wait until a node matches (poll dump).
 	Wait {
@@ -109,6 +115,43 @@ enum Cmd {
 	Stop { package: String },
 }
 
+fn node_json(n: &Node) -> serde_json::Value {
+	let bounds = n.bounds;
+	serde_json::json!({
+		"text": n.text,
+		"desc": n.desc,
+		"id": n.id,
+		"label": n.label(),
+		"clickable": n.clickable,
+		"self_clickable": n.self_clickable,
+		"bounds": bounds.map(|b| [b.x1, b.y1, b.x2, b.y2]),
+		"cx": bounds.map(|b| b.cx()),
+		"cy": bounds.map(|b| b.cy()),
+	})
+}
+
+fn dump_json(serial: &str, nodes: &[Node]) -> String {
+	let nodes: Vec<_> = nodes.iter().map(node_json).collect();
+	serde_json::to_string_pretty(&serde_json::json!({
+		"serial": serial,
+		"count": nodes.len(),
+		"nodes": nodes,
+	}))
+	.expect("JSON serialization cannot fail")
+}
+
+fn find_json(serial: &str, query: &str, clickable: bool, matches: &[&Node]) -> String {
+	let matches: Vec<_> = matches.iter().map(|n| node_json(n)).collect();
+	serde_json::to_string_pretty(&serde_json::json!({
+		"serial": serial,
+		"query": query,
+		"clickable": clickable,
+		"count": matches.len(),
+		"matches": matches,
+	}))
+	.expect("JSON serialization cannot fail")
+}
+
 fn main() -> Result<()> {
 	let cli = Cli::parse();
 	let serial = pick_serial(cli.serial.as_deref())?;
@@ -119,28 +162,32 @@ fn main() -> Result<()> {
 			adb::wake(&dev)?;
 			println!("ok");
 		}
-		Cmd::Dump { xml: xml_path } => {
+		Cmd::Dump { xml: xml_path, json } => {
 			let xml = ui::dump(&dev)?;
 			if let Some(path) = &xml_path {
 				std::fs::write(path, &xml).with_context(|| format!("write {}", path.display()))?;
 				eprintln!("wrote {}", path.display());
 			}
 			let nodes = ui::parse_hierarchy_checked(&xml)?;
-			// write! so `| head` exits 0 instead of panicking on SIGPIPE.
-			let mut out = std::io::stdout().lock();
-			for n in nodes {
-				let b = n
-					.bounds
-					.map(|b| format!("[{},{},{},{}]", b.x1, b.y1, b.x2, b.y2))
-					.unwrap_or_else(|| "?".into());
-				let click = if n.clickable { " *" } else { "" };
-				let line = format!("{} {}{}", n.label().replace('\n', "\\n"), b, click);
-				if std::io::Write::write_fmt(&mut out, format_args!("{line}\n")).is_err() {
-					break;
+			if json {
+				println!("{}", dump_json(&serial, &nodes));
+			} else {
+				// write! so `| head` exits 0 instead of panicking on SIGPIPE.
+				let mut out = std::io::stdout().lock();
+				for n in nodes {
+					let b = n
+						.bounds
+						.map(|b| format!("[{},{},{},{}]", b.x1, b.y1, b.x2, b.y2))
+						.unwrap_or_else(|| "?".into());
+					let click = if n.clickable { " *" } else { "" };
+					let line = format!("{} {}{}", n.label().replace('\n', "\\n"), b, click);
+					if std::io::Write::write_fmt(&mut out, format_args!("{line}\n")).is_err() {
+						break;
+					}
 				}
 			}
 		}
-		Cmd::Find { query, clickable } => {
+		Cmd::Find { query, clickable, json } => {
 			let xml = ui::dump(&dev)?;
 			let nodes = ui::parse_hierarchy_checked(&xml)?;
 			let mut found = find_nodes(&nodes, &query);
@@ -148,20 +195,27 @@ fn main() -> Result<()> {
 				found.retain(|n| n.clickable);
 			}
 			if found.is_empty() {
+				if json {
+					println!("{}", find_json(&serial, &query, clickable, &found));
+				}
 				bail!("no node matching {query:?}");
 			}
-			for n in found {
-				if let Some(b) = n.bounds {
-					println!(
-						"[{},{},{},{}] cx={} cy={} clickable={}",
-						b.x1,
-						b.y1,
-						b.x2,
-						b.y2,
-						b.cx(),
-						b.cy(),
-						n.clickable
-					);
+			if json {
+				println!("{}", find_json(&serial, &query, clickable, &found));
+			} else {
+				for n in found {
+					if let Some(b) = n.bounds {
+						println!(
+							"[{},{},{},{}] cx={} cy={} clickable={}",
+							b.x1,
+							b.y1,
+							b.x2,
+							b.y2,
+							b.cx(),
+							b.cy(),
+							n.clickable
+						);
+					}
 				}
 			}
 		}
@@ -278,4 +332,44 @@ fn main() -> Result<()> {
 		}
 	}
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use adbkit::hierarchy::{parse_bounds, Node};
+
+	fn node(text: &str, clickable: bool, bounds: &str) -> Node {
+		Node {
+			text: text.into(),
+			desc: String::new(),
+			id: "com.x:id/v".into(),
+			self_clickable: clickable,
+			clickable,
+			bounds: parse_bounds(bounds),
+		}
+	}
+
+	#[test]
+	fn dump_json_carries_nodes_and_bounds() {
+		let nodes = vec![node("Save", true, "[10,20][30,40]")];
+		let v: serde_json::Value = serde_json::from_str(&dump_json("SER", &nodes)).expect("JSON");
+		assert_eq!(v["serial"], "SER");
+		assert_eq!(v["count"], 1);
+		assert_eq!(v["nodes"][0]["label"], "Save");
+		assert_eq!(v["nodes"][0]["clickable"], true);
+		assert_eq!(v["nodes"][0]["bounds"], serde_json::json!([10, 20, 30, 40]));
+		assert_eq!(v["nodes"][0]["cx"], 20);
+		assert_eq!(v["nodes"][0]["cy"], 30);
+	}
+
+	#[test]
+	fn find_json_reports_an_empty_result_too() {
+		let v: serde_json::Value =
+			serde_json::from_str(&find_json("SER", "missing", true, &[])).expect("JSON");
+		assert_eq!(v["query"], "missing");
+		assert_eq!(v["clickable"], true);
+		assert_eq!(v["count"], 0);
+		assert_eq!(v["matches"], serde_json::json!([]));
+	}
 }

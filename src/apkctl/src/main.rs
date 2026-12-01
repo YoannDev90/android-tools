@@ -32,6 +32,10 @@ struct Cli {
 	#[arg(long, global = true, conflicts_with = "serial")]
 	all: bool,
 
+	/// Machine-readable JSON report on stdout.
+	#[arg(long, global = true)]
+	json: bool,
+
 	#[command(subcommand)]
 	cmd: Cmd,
 }
@@ -87,29 +91,93 @@ impl Cmd {
 			Cmd::Open { uri } => uri,
 		}
 	}
+
+	fn name(&self) -> &'static str {
+		match self {
+			Cmd::ClearData { .. } => "clear-data",
+			Cmd::ClearCache { .. } => "clear-cache",
+			Cmd::Kill { .. } => "kill",
+			Cmd::Restart { .. } => "restart",
+			Cmd::Uninstall { .. } => "uninstall",
+			Cmd::Settings { .. } => "settings",
+			Cmd::Open { .. } => "open",
+		}
+	}
+
+	fn target(&self) -> &str {
+		match self {
+			Cmd::ClearCache { global: true, .. } => "*",
+			_ => self.arg(),
+		}
+	}
+}
+
+#[derive(Debug, serde::Serialize)]
+struct DeviceResult {
+	serial: String,
+	ok: bool,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	detail: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	error: Option<String>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct JsonReport<'a> {
+	action: &'a str,
+	target: &'a str,
+	ok: bool,
+	results: &'a [DeviceResult],
+}
+
+fn json_report(action: &str, target: &str, results: &[DeviceResult]) -> Result<String> {
+	let report = JsonReport { action, target, ok: results.iter().all(|r| r.ok), results };
+	Ok(serde_json::to_string_pretty(&report)?)
 }
 
 fn main() -> Result<()> {
 	let cli = Cli::parse();
 	let serials = targets(&cli)?;
 	let multi = serials.len() > 1;
+	let mut results = Vec::with_capacity(serials.len());
 	let mut failed = 0;
 	for serial in &serials {
 		let dev = Adb::new(serial);
 		match one(&dev, &cli.cmd) {
-			Ok(detail) => println!("{}", line(serial, multi, &detail)),
+			Ok(detail) => {
+				if !cli.json {
+					println!("{}", line(serial, multi, &detail));
+				}
+				results.push(DeviceResult {
+					serial: serial.clone(),
+					ok: true,
+					detail: Some(detail),
+					error: None,
+				});
+			}
 			Err(e) => {
 				failed += 1;
-				eprintln!("{}", line(serial, multi, &format!("{e:#}")));
+				let error = format!("{e:#}");
+				if !cli.json {
+					eprintln!("{}", line(serial, multi, &error));
+				}
+				results.push(DeviceResult {
+					serial: serial.clone(),
+					ok: false,
+					detail: None,
+					error: Some(error),
+				});
 			}
 		}
+	}
+	if cli.json {
+		println!("{}", json_report(cli.cmd.name(), cli.cmd.target(), &results)?);
 	}
 	if failed > 0 {
 		bail!("{failed} of {} device(s) failed", serials.len());
 	}
 	Ok(())
 }
-
 /// Devices to act on: `--all`, the `-s` list, or the single one connected.
 fn targets(cli: &Cli) -> Result<Vec<String>> {
 	if cli.all {
@@ -189,4 +257,44 @@ fn clear_cache(dev: &Adb, package: &str, global: bool) -> Result<String> {
 /// `&[String]` → `&[&str]`, what the adbkit wrappers take.
 fn refs(args: &[String]) -> Vec<&str> {
 	args.iter().map(String::as_str).collect()
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn json_report_carries_action_target_and_per_device_results() {
+		let results = vec![
+			DeviceResult {
+				serial: "A".into(),
+				ok: true,
+				detail: Some("stopped".into()),
+				error: None,
+			},
+			DeviceResult {
+				serial: "B".into(),
+				ok: false,
+				detail: None,
+				error: Some("boom".into()),
+			},
+		];
+		let v: serde_json::Value =
+			serde_json::from_str(&json_report("kill", "com.x", &results).unwrap()).unwrap();
+		assert_eq!(v["action"], "kill");
+		assert_eq!(v["target"], "com.x");
+		assert_eq!(v["ok"], false);
+		assert_eq!(v["results"][0]["serial"], "A");
+		assert_eq!(v["results"][0]["detail"], "stopped");
+		assert!(v["results"][0].get("error").is_none());
+		assert_eq!(v["results"][1]["error"], "boom");
+		assert!(v["results"][1].get("detail").is_none());
+	}
+
+	#[test]
+	fn clear_cache_global_has_a_star_target() {
+		let cmd = Cmd::ClearCache { package: None, global: true };
+		assert_eq!(cmd.name(), "clear-cache");
+		assert_eq!(cmd.target(), "*");
+	}
 }
