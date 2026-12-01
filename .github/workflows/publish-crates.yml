@@ -119,6 +119,13 @@ jobs:
                 return 1
               fi
 
+              # A crate name owned by another account can never be published
+              # by us; retrying only burns the attempt budget.
+              if grep -q "(status 403 " "$log.clean" && grep -q "don't seem to be an owner" "$log.clean"; then
+                echo "::warning::$crate is owned by another crates.io account — skipping"
+                return 0
+              fi
+
               # HTTP 429: crates.io throttles how many *new* crates may be
               # pushed inside a window and states exactly when it reopens.
               # Sleep until then — burning 15s retries against a closed door
