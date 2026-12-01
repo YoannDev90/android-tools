@@ -83,7 +83,8 @@ fn opt(v: Option<u64>) -> String {
 }
 
 /// CSV with one row per measured run, header included — loads straight into a
-/// spreadsheet. The stats row is appended so the file stands alone.
+/// spreadsheet. Summary statistics stay on stdout/JSON; the file holds only the
+/// samples.
 pub fn write_csv(path: &Path, mode: Mode, outcome: &Outcome) -> Result<()> {
 	let mut f = std::io::BufWriter::new(std::fs::File::create(path)?);
 	writeln!(f, "run,mode,total_ms,wait_ms,this_ms,launch_state,brought_to_front")?;
