@@ -148,6 +148,6 @@ jobs:
           }
           publish adbkit
           # svg2vd before iconkit: iconkit depends on the published copy.
-          for crate in apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff svg2vd trace uitest uitool; do
+          for crate in svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff trace uitest uitool; do
             publish "$crate" || exit 1
           done
