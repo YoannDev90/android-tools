@@ -33,4 +33,4 @@ install-updater = false
 
 # GitHub retired the default arm64 runner label used by cargo-dist 0.33.x.
 [dist.github-custom-runners]
-aarch64-apple-darwin = "macos-14"
+aarch64-apple-darwin = "macos-15"
