@@ -100,7 +100,7 @@ pub fn spawn_pid_watcher(
 	let out_slot = Arc::clone(&current);
 	std::thread::spawn(move || loop {
 		let pid = pid_of(&serial, &package);
-		let mut guard = out_slot.lock().unwrap();
+		let mut guard = out_slot.lock().unwrap_or_else(|e| e.into_inner());
 		if *guard != pid {
 			*guard = pid;
 			if tx.send(Event::PidChanged(pid)).is_err() {

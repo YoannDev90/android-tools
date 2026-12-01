@@ -137,7 +137,9 @@ fn main() -> Result<()> {
 type PidSlot = std::sync::Arc<std::sync::Mutex<Option<u32>>>;
 
 fn log_slot_lock(p: &PidSlot) -> std::sync::MutexGuard<'_, Option<u32>> {
-	p.lock().unwrap()
+	// A panic elsewhere must not take the log view down; the guarded value is
+	// a plain Option, so a poisoned lock is safe to recover.
+	p.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Merge the current app pid into the filter's pid set (accumulating: pids of
