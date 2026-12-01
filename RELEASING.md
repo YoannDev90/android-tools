@@ -13,11 +13,11 @@ For every tool (all of them, in lockstep — one version across the workspace):
 | Linux | `x86_64` + `aarch64` **musl static** archives (run on any distro, no glibc issues) |
 | Windows | `x86_64` + `aarch64` MSVC archives |
 | macOS | `x86_64` + `aarch64` darwin archives |
-| Homebrew | `YoannDev90/homebrew-tap`, fed automatically by dist |
+| Homebrew | `YoannDev90/homebrew-tap`, fed by `homebrew.yml` from the release `.rb` assets |
 | .deb / .rpm | `amd64` + `arm64`, attached to the same release (`packages.yml`) |
 | Arch | one source PKGBUILD per tool, `packaging/arch/<tool>/PKGBUILD` (`make_pkgbuild.py`) |
-| crates.io | every crate, `adbkit` first (`publish-crates.yml`) |
-| winget | one manifest per tool (`winget.yml`) |
+| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`); `trace` and `uitest` names are owned upstream |
+| winget | one manifest per tool (`winget.yml`); a new identifier needs `winget-bootstrap.yml` once |
 
 ## Cut a release
 
