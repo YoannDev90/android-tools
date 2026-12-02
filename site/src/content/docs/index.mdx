@@ -67,6 +67,21 @@ macOS. See the [Linux](https://github.com/YoannDev90/android-tools/blob/main/doc
 and [Windows](https://github.com/YoannDev90/android-tools/blob/main/docs/install-windows.md)
 guides for every channel.
 
+### GitHub Action
+
+The repository root is also a composite action. It downloads the tool from a
+release and runs it without installing Rust:
+
+```yaml
+- uses: YoannDev90/android-tools@v1
+  with:
+    tool: apkscan
+    args: app-release.apk --fail-on-debuggable
+```
+
+See [GitHub Action](/android-tools/github-action/) for inputs, outputs and
+supported runners.
+
 ### Requirements
 
 | Requirement | Needed for |

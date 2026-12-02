@@ -52,6 +52,41 @@ The same scripts are the updater for what they installed: append
 - **adb**: Android SDK platform-tools in PATH
 - **Device**: Connected Android device or emulator with USB debugging authorized
 
+## GitHub Action
+
+The repository root is also a composite action. It downloads the requested
+tool from a release and runs it, without installing Rust:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: YoannDev90/android-tools@v1
+  with:
+    tool: apkscan
+    args: app-release.apk --fail-on-debuggable --fail-on-dangerous
+```
+
+```yaml
+- uses: YoannDev90/android-tools@v1
+  with:
+    tool: resclean
+    args: . --baseline resclean.txt
+```
+
+Inputs:
+
+| Input | Required | Meaning |
+| --- | --- | --- |
+| `tool` | yes | Crate or binary name: `apkscan`, `resclean`, `scenediff`, `logstream`, `layoutlint`, `uitool`, `perf`, `trace`, `uitest`, and the other CLIs |
+| `args` | no | Arguments passed to the tool. Shell-evaluated; quote paths with spaces and never interpolate untrusted PR input |
+| `version` | no | Release tag such as `v1.0.1`; defaults to `latest` |
+| `directory` | no | Directory to run the tool in; defaults to `.` |
+
+Use the moving `@v1` tag, or pin a commit SHA for stricter supply-chain
+control. The `version` input selects the CLI release binary (for example
+`v1.0.1`) and defaults to `latest`. The action supports Linux x86_64/aarch64,
+macOS x86_64/aarch64, and Windows x86_64. `adbkit` is a library and is not
+available through the action.
+
 ## Install
 
 See the per-OS guides:

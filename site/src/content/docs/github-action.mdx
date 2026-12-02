@@ -1,0 +1,63 @@
+---
+title: GitHub Action
+description: Run any android-tools CLI from a GitHub Actions workflow.
+sidebar:
+  order: 2
+---
+
+The repository root is a composite action. It downloads the requested tool
+from a release and runs it, so the job does not need Rust or a separate
+install step.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: YoannDev90/android-tools@v1
+  with:
+    tool: apkscan
+    args: app-release.apk --fail-on-debuggable --fail-on-dangerous
+```
+
+```yaml
+- uses: YoannDev90/android-tools@v1
+  with:
+    tool: resclean
+    args: . --baseline resclean.txt
+```
+
+## Inputs
+
+| Input | Required | Meaning |
+| --- | --- | --- |
+| `tool` | yes | Crate or binary name: `apkscan`, `resclean`, `scenediff`, `logstream`, `layoutlint`, `uitool`, `perf`, `trace`, `uitest`, and the other CLIs |
+| `args` | no | Arguments passed to the tool. Shell-evaluated; quote paths with spaces and never interpolate untrusted PR input |
+| `version` | no | Release tag such as `v1.0.1`; defaults to `latest` |
+| `directory` | no | Directory to run the tool in; defaults to `.` |
+
+## Outputs
+
+| Output | Meaning |
+| --- | --- |
+| `binary` | Installed binary name (`apkscan`, `perf`, `trace`, `uitest`, …) |
+| `path` | Absolute path to the installed binary |
+
+## Supported runners
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and aarch64
+- Windows x86_64
+
+The action downloads the matching release asset and verifies its `.sha256`
+checksum. Use the moving `@v1` tag, or pin a commit SHA for stricter
+supply-chain control. The `version` input selects the CLI release binary.
+
+## Good fits
+
+- [`apkscan`](../tools/apkscan/) as a release gate.
+- [`resclean`](../tools/resclean/) with a baseline.
+- [`scenediff`](../tools/scenediff/) against reference screenshots.
+- [`logstream --file`](../tools/logstream/) over a saved logcat session.
+- [`layoutlint --xml`](../tools/layoutlint/) over a saved hierarchy dump.
+
+Device-only tools work too, but the workflow still has to provide an emulator
+and the app under test. `adbkit` is a library and is not available through the
+action.

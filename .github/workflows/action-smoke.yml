@@ -1,0 +1,28 @@
+name: Action smoke
+
+on:
+  push:
+    paths:
+      - 'action.yml'
+      - 'action/**'
+      - '.github/workflows/action-smoke.yml'
+  pull_request:
+    paths:
+      - 'action.yml'
+      - 'action/**'
+      - '.github/workflows/action-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apkscan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          tool: apkscan
+          version: v1.0.1
+          args: src/apkscan/tests/fixtures/minimal.apk --json
