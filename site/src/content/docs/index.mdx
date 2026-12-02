@@ -20,8 +20,8 @@ hero:
 [Rust](https://www.rust-lang.org/)
 
 Android debugging is spread across `adb`, Android Studio, Appium and one-off
-scripts. **android-tools** is 17 small, composable CLIs that do one job well and
-fit into your shell, your editor and your CI.
+scripts. **android-tools** is 16 small, composable CLIs plus a shared library. Each
+tool does one job well and fits into your shell, your editor and your CI.
 
 No daemon. No telemetry. No IDE required. Just `adb` and a device when you need
 one.
@@ -159,7 +159,7 @@ resclean . --baseline resclean.txt
 scenediff before.png after.png --threshold 0.5
 ```
 
-Each tool has machine-readable JSON output and predictable exit codes. See the
+Most tools emit machine-readable JSON and use predictable exit codes. See the
 [reference](https://github.com/YoannDev90/android-tools/blob/main/docs/reference.md)
 for the details.
 
