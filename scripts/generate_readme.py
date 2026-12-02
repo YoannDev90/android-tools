@@ -25,17 +25,23 @@ def tool_badge(tool):
 
 
 def render_tools_table(tools):
-    lines = [
-        "| Crate | Description | Downloads |",
-        "|-------|-------------|-----------|",
+    tools = [
+        t for t in tools
+        if t.get("category") != "library" and t.get("installable", True)
     ]
-    for t in tools:
-        lines.append(
-            f"| [`{t['name']}`]({t['path']}/) | {t['description']} | "
-            f"![{t['name']}]({tool_badge(t['name'])}) |"
-        )
+    lines = [
+        "| Tool | Downloads | Tool | Downloads |",
+        "|------|-----------|------|-----------|",
+    ]
+    for i in range(0, len(tools), 2):
+        cells = []
+        for t in tools[i:i + 2]:
+            cells.append(f"[`{t['name']}`]({t['path']}/)")
+            cells.append(f"![{t['name']}]({tool_badge(t['name'])})")
+        if len(cells) == 2:
+            cells.extend(["", ""])
+        lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
-
 
 
 def replace_section(text, name, content):
