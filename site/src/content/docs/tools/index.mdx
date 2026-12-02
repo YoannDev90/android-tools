@@ -6,9 +6,9 @@ sidebar:
   order: 0
 ---
 
-The workspace ships 16 small CLIs plus the shared `adbkit` library. Each page
-covers install, real examples, machine-readable output, exit codes, a CI
-snippet and the tool's limits.
+The workspace ships 16 small CLIs, an MCP server, plus the shared `adbkit`
+library. Each page covers install, real examples, machine-readable output,
+exit codes, a CI snippet and the tool's limits.
 
 | Tool | Binary | Device | JSON | What it does |
 | --- | --- | --- | --- | --- |
@@ -28,12 +28,16 @@ snippet and the tool's limits.
 | [`svg2vd`](svg2vd/) | `svg2vd` | No — pure conversion | No JSON mode — writes VectorDrawable XML | Convert SVG into Android VectorDrawable XML, with no Android SDK. |
 | [`uiflow`](uiflow/) | `uitest` | Yes — `adb` plus an authorized device; `--dry-run` is offline | The flow file is JSON; there is no JSON report | Record and replay UI touch flows on a connected Android device. |
 | [`uitool`](uitool/) | `uitool` | Yes — `adb` plus an authorized, awake device | Yes — `dump --json` and `find --json` | Practical Android UI driver: dump, find, tap, swipe, type, screenshot and launch over adb. |
-| [`adbkit`](adbkit/) | None — library crate | Depends on the helper you call | N/A — library, no CLI output | Shared adb helpers for the android-tools workspace: device picking, shell wrappers and hierarchy parsing. |## Choose by workflow
+| [`adbkit`](adbkit/) | None — library crate | Depends on the helper you call | N/A — library, no CLI output | Shared adb helpers for the android-tools workspace: device picking, shell wrappers and hierarchy parsing. |
+| [`android-tools-mcp`](../mcp/) | `android-tools-mcp` | Optional — only `device_state` and `logcat_capture` | Yes — wraps the CLI reports | MCP server exposing the checks as read-only tools for AI agents. |
+
+## Choose by workflow
 
 - **Debug a running app:** [`logstream`](logstream/), [`atrace`](atrace/), [`android-perf`](android-perf/), [`netprof`](netprof/), [`devstate`](devstate/).
 - **Drive and inspect the UI:** [`uitool`](uitool/), [`uiflow`](uiflow/), [`layoutlint`](layoutlint/), [`scenediff`](scenediff/).
 - **Guard the build:** [`apkscan`](apkscan/), [`resclean`](resclean/), [`assetgen`](assetgen/), [`apkctl`](apkctl/).
 - **Work offline:** [`apkscan`](apkscan/), [`resclean`](resclean/), [`scenediff`](scenediff/), [`svg2vd`](svg2vd/), [`dp2px`](dp2px/), [`assetgen`](assetgen/), [`layoutlint`](layoutlint/), [`iconkit`](iconkit/).
+- **Give an agent tools:** [`android-tools-mcp`](../mcp/).
 
 See also the three focused comparisons:
 [`logstream vs logcat`](../comparisons/logstream-vs-logcat/),

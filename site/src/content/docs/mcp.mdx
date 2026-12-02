@@ -1,0 +1,103 @@
+---
+title: MCP server
+description: Give AI agents read-only Android checks as structured MCP tools.
+sidebar:
+  order: 3
+---
+
+`android-tools-mcp` is a Model Context Protocol server over the same checks
+as the CLIs. It is not a generic adb wrapper: there is no raw `adb shell`
+escape hatch, and every device tool is read-only.
+
+| | |
+| --- | --- |
+| Crate | `android-tools-mcp` |
+| Binary | `android-tools-mcp` |
+| Transport | stdio |
+| Device | Only for `device_state` and `logcat_capture` |
+
+## Install
+
+```bash
+cargo install android-tools-mcp apkscan resclean scenediff layoutlint devstate
+```
+
+The server is on crates.io, not in the per-tool dist installers or OS
+packages: it shells out to the CLIs, so it needs them installed too.
+
+## Configure
+
+```json
+{
+  "mcpServers": {
+    "android-tools": {
+      "command": "android-tools-mcp"
+    }
+  }
+}
+```
+
+The server finds the CLIs in `ANDROID_TOOLS_BIN_DIR`, then next to its own
+executable, then on `PATH`:
+
+```json
+{
+  "mcpServers": {
+    "android-tools": {
+      "command": "android-tools-mcp",
+      "env": { "ANDROID_TOOLS_BIN_DIR": "/path/to/android-tools/target/release" }
+    }
+  }
+}
+```
+
+## Tools
+
+| Tool | Backed by | Device? | What it returns |
+| --- | --- | --- | --- |
+| `apk_scan` | `apkscan` | No | Manifest, permissions, components, size |
+| `resource_scan` | `resclean` | No | Dead `res/` resources |
+| `screen_diff` | `scenediff` | Optional | Pixel diff, percentage, bounding box |
+| `layout_lint` | `layoutlint` | Optional | Touch targets, overlap and label findings |
+| `device_state` | `devstate` | Yes | Build, battery, memory, storage, screen, foreground app |
+| `logcat_capture` | `adb logcat` | Yes | A bounded, filtered slice of threadtime logs |
+
+CLI-backed tools return the CLI report unchanged:
+
+```json
+{
+  "tool": "apkscan",
+  "exit_code": 0,
+  "data": { "package": "com.example.app", "debuggable": false }
+}
+```
+
+`exit_code: 1` is a finding, not an error: dead resources, a diff above the
+threshold, or lint findings still come back as a complete report.
+
+## Examples
+
+```json
+{ "path": "app/build/outputs/apk/release/app-release.apk" }
+```
+
+```json
+{ "path": "app", "keep": ["layout/activity_.*"] }
+```
+
+```json
+{ "device": true, "delay_ms": 1000, "threshold": 0.5 }
+```
+
+```json
+{ "package": "com.example.app", "duration_ms": 2000, "level": "w", "max_lines": 200 }
+```
+
+`logcat_capture` clamps `duration_ms` to 100..30000 and `max_lines` to
+1..5000. It never clears the log buffer.
+
+## Limits
+
+- `screen_diff` returns the diff report; it does not write an overlay image.
+- `layout_lint` lints a saved XML dump or dumps the device, then reports.
+- The server does not install APKs, run shell commands, or write files.

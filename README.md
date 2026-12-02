@@ -38,6 +38,7 @@ The same scripts are the updater for what they installed: append
 | [`iconkit`](src/iconkit/) | Material Symbols icon search and downloader — browse fonts.google.com/icons, fetch SVG or VectorDrawable | ![iconkit](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.iconkit.total&label=iconkit&style=for-the-badge) |
 | [`layoutlint`](src/layoutlint/) | UI hierarchy lint — touch targets, overlap, labels, from a uiautomator dump | ![layoutlint](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.layoutlint.total&label=layoutlint&style=for-the-badge) |
 | [`logstream`](src/logstream/) | Live Android log streamer - logcat, but actually nice | ![logstream](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.logstream.total&label=logstream&style=for-the-badge) |
+| [`android-tools-mcp`](src/mcp/) | MCP server exposing android-tools checks to AI agents | ![android-tools-mcp](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.android-tools-mcp.total&label=android-tools-mcp&style=for-the-badge) |
 | [`netprof`](src/netprof/) | Sample per-interface network throughput on the connected Android device | ![netprof](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.netprof.total&label=netprof&style=for-the-badge) |
 | [`resclean`](src/resclean/) | Dead res/ resource detector for Android projects — CI gate | ![resclean](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.resclean.total&label=resclean&style=for-the-badge) |
 | [`scenediff`](src/scenediff/) | Visual regression diff of two screenshots, files or device captures | ![scenediff](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FYoannDev90%2Fandroid-tools%2Fmain%2Fstats.json&query=$.tools.scenediff.total&label=scenediff&style=for-the-badge) |
@@ -86,6 +87,28 @@ control. The `version` input selects the CLI release binary (for example
 `v1.0.1`) and defaults to `latest`. The action supports Linux x86_64/aarch64,
 macOS x86_64/aarch64, and Windows x86_64. `adbkit` is a library and is not
 available through the action.
+
+## MCP server
+
+`android-tools-mcp` exposes `apkscan`, `resclean`, `scenediff`, `layoutlint`,
+`devstate` and a bounded logcat capture as read-only MCP tools:
+
+```bash
+cargo install android-tools-mcp apkscan resclean scenediff layoutlint devstate
+```
+
+```json
+{
+  "mcpServers": {
+    "android-tools": { "command": "android-tools-mcp" }
+  }
+}
+```
+
+It is not a generic adb wrapper: there is no raw `adb shell`, no installs and
+no log-buffer clearing. It is installed from crates.io, not by the one-line
+installer. See [`src/mcp/README.md`](src/mcp/README.md) for the tool list,
+filters and configuration.
 
 ## Install
 

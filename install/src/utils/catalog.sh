@@ -7,12 +7,12 @@ import json, sys
 d = json.load(sys.stdin)
 print(d.get("version", ""))
 for t in d.get("tools", []):
-    if t.get("category") == "library":
+    if t.get("category") == "library" or not t.get("installable", True):
         continue
     print("%s\t%s\t%s" % (t["id"], t.get("binary") or t["id"], t.get("description", "").replace("\t", " ")))
 ' 2>/dev/null)" || return 1
 	elif have jq; then
-		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library") | [.id, (.binary // .id), (.description // "")] | @tsv)')" || return 1
+		out="$(printf '%s' "$1" | jq -r '.version as $v | $v, (.tools[] | select(.category != "library" and (.installable != false)) | [.id, (.binary // .id), (.description // "")] | @tsv)')" || return 1
 	else
 		return 1
 	fi

@@ -14,7 +14,8 @@ python3 scripts/make_pkgbuild.py
 ```
 
 The script reads `index.json`, skips `adbkit` (library, not a binary) and
-downloads the release-tag tarball to compute `sha256sums` — so run it **after**
+`android-tools-mcp` (server that needs the CLI packages), then downloads the
+release-tag tarball to compute `sha256sums` — so run it **after**
 the tag is pushed (step 3 of [`RELEASING.md`](../../RELEASING.md)); it exits
 with an error if `v<pkgver>` does not exist yet.
 

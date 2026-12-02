@@ -4,7 +4,8 @@
 Reads index.json (the generated catalog) and writes a source PKGBUILD for
 every tool: fetch the release-tag tarball, build that one crate out of the
 workspace with cargo --frozen (the committed Cargo.lock is authoritative),
-install the binary. adbkit is skipped — it is a library, not a binary.
+install the binary. adbkit is skipped (library), as is android-tools-mcp
+(server, not standalone).
 
 The tag tarball's checksum cannot be known before the tag exists, so run
 this *after* pushing the release tag:
@@ -121,7 +122,10 @@ def main():
     with open(os.path.join(ROOT, "index.json"), encoding="utf-8") as f:
         tools = json.load(f)["tools"]
 
-    tools = [t for t in tools if t["category"] != "library"]
+    tools = [
+        t for t in tools
+        if t["category"] != "library" and t.get("installable", True)
+    ]
     if not tools:
         sys.exit("error: no tools found in index.json")
 

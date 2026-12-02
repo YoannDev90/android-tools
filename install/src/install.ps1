@@ -90,7 +90,7 @@ function Get-Catalog {
             $index = $raw | ConvertFrom-Json
             $tools = @()
             foreach ($t in @($index.tools)) {
-                if ($t.category -eq 'library') { continue }
+                if ($t.category -eq 'library' -or $t.installable -eq $false) { continue }
                 $bin = if ($t.binary) { [string]$t.binary } else { [string]$t.id }
                 $tools += [pscustomobject]@{ Id = [string]$t.id; Binary = $bin; Description = [string]$t.description }
             }

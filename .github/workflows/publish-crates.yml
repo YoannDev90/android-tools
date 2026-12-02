@@ -60,7 +60,7 @@ jobs:
           RELEASE_TAG: ${{ steps.reltag.outputs.tag }}
         run: |
           version="${RELEASE_TAG#v}"
-          for crate in adbkit svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff atrace uiflow uitool; do
+          for crate in adbkit android-tools-mcp svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff atrace uiflow uitool; do
             crate_version=$(cargo metadata --no-deps --format-version 1 \
               | python3 -c "import json,sys; pkgs=json.load(sys.stdin)['packages']; print(next(p['version'] for p in pkgs if p['name']=='$crate'))")
             if [ "$crate_version" != "$version" ]; then
@@ -154,7 +154,7 @@ jobs:
             return 1
           }
           publish adbkit
-          # svg2vd before iconkit: iconkit depends on the published copy.
-          for crate in svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff atrace uiflow uitool; do
+          # android-tools-mcp depends on adbkit; svg2vd before iconkit.
+          for crate in android-tools-mcp svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff atrace uiflow uitool; do
             publish "$crate" || exit 1
           done
