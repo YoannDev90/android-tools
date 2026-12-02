@@ -4,7 +4,7 @@
 # Regenerate once the release tag is pushed: python3 scripts/make_pkgbuild.py
 
 pkgname=layoutlint
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc='UI hierarchy lint — touch targets, overlap, labels, from a uiautomator dump'
 arch=('x86_64' 'aarch64')
@@ -17,7 +17,7 @@ options=(!lto)
 depends=('android-tools')
 makedepends=('rust')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/YoannDev90/android-tools/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('428c0cc691ff59acf3930827c564c51cba4514a7201c07206b6715d260168a70')
+sha256sums=('e28aa49626b14f128370dd7cebc393ccd9021ab6061df08d4667ec7686112bd6')
 
 # The tarball is the whole workspace: path dependencies (adbkit, svg2vd) live
 # in sibling directories, so cargo runs from the workspace root and builds
