@@ -1,5 +1,5 @@
-name: android-tools
-description: Install and run an android-tools CLI (apkscan, resclean, scenediff, logstream, ...)
+name: android-tools-action
+description: Install and run android-tools CLIs (apkscan, resclean, scenediff, logstream, ...)
 author: YoannDev90
 branding:
   icon: terminal
