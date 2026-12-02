@@ -1,5 +1,9 @@
 # android-tools
 
+![logstream replaying a captured logcat session](docs/assets/logstream-demo.gif)
+
+*`logstream` replaying a captured session: live search, level filters, crash detection.*
+
 > **Homepage:** https://yoanndev90.github.io/android-tools/
 
 adb-based tools for Android development, written in Rust.
