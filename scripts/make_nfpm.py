@@ -3,7 +3,7 @@
 
 Reads index.json (the generated catalog) and writes one nfpm config per
 dist-able tool into the directory given as the first argument. adbkit is
-skipped: it is a library, not a binary.
+skipped (library), as is android-tools-mcp (server, not standalone).
 
 Usage: python3 scripts/make_nfpm.py <out-dir> <version> <source-file> <arch>
 """
@@ -24,7 +24,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     written = []
     for tool in tools:
-        if tool["category"] == "library":
+        if tool["category"] == "library" or not tool.get("installable", True):
             continue
         name = tool["name"]
         binary = tool.get("binary", name)

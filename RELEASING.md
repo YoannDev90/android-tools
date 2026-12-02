@@ -16,10 +16,19 @@ For every tool (all of them, in lockstep — one version across the workspace):
 | Homebrew | `YoannDev90/homebrew-tap`, fed by `homebrew.yml` from the release `.rb` assets |
 | .deb / .rpm | `amd64` + `arm64`, attached to the same release (`packages.yml`) |
 | Arch | one source PKGBUILD per tool, `packaging/arch/<tool>/PKGBUILD` (`make_pkgbuild.py`) |
-| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`) |
+| crates.io | every publishable crate, `adbkit` then `android-tools-mcp`, and `svg2vd` before `iconkit` (`publish-crates.yml`) |
 | winget | one manifest per tool (`winget.yml`); a new identifier needs `winget-bootstrap.yml` once |
 
 `atrace` installs the `trace` binary; `uiflow` installs `uitest`.
+
+`android-tools-mcp` is the exception: it is published to crates.io but is not
+in the dist archives, OS packages or winget. It is a server that shells out
+to the CLI binaries, so a standalone installer would install a binary that
+cannot do anything. Install it with the tools it drives:
+
+```bash
+cargo install android-tools-mcp apkscan resclean scenediff layoutlint devstate
+```
 
 ## Cut a release
 
@@ -32,6 +41,7 @@ For every tool (all of them, in lockstep — one version across the workspace):
             logstream netprof android-perf resclean scenediff svg2vd atrace uiflow uitool; do
      sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/$c/Cargo.toml
    done
+   sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/mcp/Cargo.toml
    ```
 
    `.METADATA.toml` files carry their own `version` field for `index.json` —

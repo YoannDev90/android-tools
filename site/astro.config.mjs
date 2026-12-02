@@ -21,6 +21,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', link: '/' },
         { label: 'GitHub Action', link: '/github-action/' },
+        { label: 'MCP server', link: '/mcp/' },
         { label: 'Tools', items: [{ autogenerate: { directory: 'tools' } }] },
         { label: 'Comparisons', items: [{ autogenerate: { directory: 'comparisons' } }] },
       ],

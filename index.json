@@ -622,6 +622,63 @@
       }
     },
     {
+      "id": "android-tools-mcp",
+      "name": "android-tools-mcp",
+      "path": "src/mcp",
+      "version": "1.0.1",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "MCP server exposing android-tools checks to AI agents",
+      "long_description": "A Model Context Protocol server over the opinionated android-tools checks: apk_scan, resource_scan, screen_diff, layout_lint, device_state and logcat_capture. Each tool returns the underlying CLI's JSON report, so an agent gets the same stable data as CI. Read-only by design: no raw adb shell, no installs, no log-buffer clearing. Offline tools need no device; device tools use adb and a connected emulator or phone.",
+      "readme": "src/mcp/README.md",
+      "license_file": "src/mcp/LICENSE",
+      "manifest": "src/mcp/Cargo.toml",
+      "entrypoint": "src/mcp/src/main.rs",
+      "category": "development",
+      "tags": [
+        "android",
+        "mcp",
+        "model-context-protocol",
+        "ai",
+        "agent",
+        "adb",
+        "json",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH for device_state and logcat_capture",
+        "device": "Connected device/emulator with USB debugging authorized for device tools"
+      },
+      "features": [
+        "Six high-level tools: apk_scan, resource_scan, screen_diff, layout_lint, device_state, logcat_capture",
+        "Structured JSON reports from the existing CLIs, not a generic adb shell",
+        "Read-only: no installs, no shell escape hatch, no log-buffer clearing",
+        "Offline tools work without adb or a device",
+        "Bounded logcat capture with package, level, tag and text filters",
+        "stdio transport, so it drops into any MCP client"
+      ],
+      "dependencies": {
+        "adbkit": "1.0.1 (path)",
+        "anyhow": "1",
+        "rmcp": "3.12",
+        "schemars": "1",
+        "serde": "1",
+        "serde_json": "1",
+        "tokio": "1"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs",
+          "runner.rs",
+          "logcat.rs"
+        ],
+        "loc": 861
+      },
+      "installable": false
+    },
+    {
       "id": "netprof",
       "name": "netprof",
       "path": "src/netprof",

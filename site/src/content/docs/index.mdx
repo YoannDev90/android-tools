@@ -20,8 +20,9 @@ hero:
 [Rust](https://www.rust-lang.org/)
 
 Android debugging is spread across `adb`, Android Studio, Appium and one-off
-scripts. **android-tools** is 16 small, composable CLIs plus a shared library. Each
-tool does one job well and fits into your shell, your editor and your CI.
+scripts. **android-tools** is 16 small, composable CLIs, an MCP server and a
+shared library. Each tool does one job well and fits into your shell, your
+editor, your CI and your AI agent.
 
 No daemon. No telemetry. No IDE required. Just `adb` and a device when you need
 one.
@@ -82,6 +83,23 @@ release and runs it without installing Rust:
 See [GitHub Action](/android-tools/github-action/) for inputs, outputs and
 supported runners.
 
+### MCP server
+
+`android-tools-mcp` exposes the same checks as MCP tools, so an agent can
+audit an APK, find dead resources, diff screens or read device state without
+guessing at raw `adb` output:
+
+```json
+{
+  "mcpServers": {
+    "android-tools": { "command": "android-tools-mcp" }
+  }
+}
+```
+
+See [MCP server](/android-tools/mcp/) for the tool list, filters and safety
+rules.
+
 ### Requirements
 
 | Requirement | Needed for |
@@ -130,6 +148,7 @@ apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous
 | Debug a running app | `logstream`, `atrace`, `android-perf`, `netprof`, `devstate` | `cargo install logstream atrace android-perf netprof devstate` |
 | Drive and inspect the UI | `uitool`, `uiflow`, `layoutlint`, `scenediff` | `cargo install uitool uiflow layoutlint scenediff` |
 | Guard the build in CI | `apkscan`, `resclean`, `assetgen`, `apkctl` | `cargo install apkscan resclean assetgen apkctl` |
+| Give an agent tools | `android-tools-mcp` | `cargo install android-tools-mcp apkscan resclean scenediff layoutlint devstate` |
 
 ## All tools
 
@@ -139,6 +158,7 @@ codes, a CI snippet and its limits. [Browse all tool pages →](tools/)
 | Tool | What it does | Install |
 | --- | --- | --- |
 | [`adbkit`](tools/adbkit/) | Shared adb helpers for the workspace — a library, not a binary | `cargo add adbkit` |
+| [`android-tools-mcp`](mcp/) | MCP server exposing the checks to AI agents | `cargo install android-tools-mcp` |
 | [`android-perf`](tools/android-perf/) | Live CPU, RAM, battery and FPS samples; cold and warm start benchmarks | `cargo install android-perf` |
 | [`apkctl`](tools/apkctl/) | Install APKs, grant permissions, clear data, restart, kill and uninstall apps | `cargo install apkctl` |
 | [`apkscan`](tools/apkscan/) | Static APK audit: manifest, permissions, components and size, no device | `cargo install apkscan` |

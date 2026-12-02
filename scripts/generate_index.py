@@ -66,6 +66,8 @@ def collect_tools(root_dir):
         }
         if "binary" in meta["metadata"]:
             tool_entry["binary"] = meta["metadata"]["binary"]
+        if meta["metadata"].get("installable") is False:
+            tool_entry["installable"] = False
 
         tools.append(tool_entry)
 
