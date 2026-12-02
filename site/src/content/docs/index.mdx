@@ -1,0 +1,175 @@
+---
+title: Fast adb tools for Android
+description: Fast, scriptable adb tools for Android developers.
+template: splash
+hero:
+  tagline: Fast, scriptable adb tools for Android developers. No IDE, no Appium, no device farm.
+  actions:
+    - text: Install
+      link: '#install'
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/YoannDev90/android-tools
+      icon: external
+      variant: minimal
+---
+
+[CI](https://github.com/YoannDev90/android-tools/actions/workflows/ci.yml) ·
+[Release](https://github.com/YoannDev90/android-tools/releases) ·
+[MIT license](https://github.com/YoannDev90/android-tools/blob/main/LICENSE) ·
+[Rust](https://www.rust-lang.org/)
+
+Android debugging is spread across `adb`, Android Studio, Appium and one-off
+scripts. **android-tools** is 17 small, composable CLIs that do one job well and
+fit into your shell, your editor and your CI.
+
+No daemon. No telemetry. No IDE required. Just `adb` and a device when you need
+one.
+
+## Install
+
+### Cargo
+
+```sh
+cargo install logstream
+cargo install uitool
+cargo install apkscan
+```
+
+Replace the crate name with any tool from the [catalog](#all-tools). `atrace`
+installs the `trace` binary; `uiflow` installs `uitest`; `android-perf` installs `perf`.
+
+### Homebrew
+
+```sh
+brew install YoannDev90/tap/logstream
+brew install YoannDev90/tap/uitool
+brew install YoannDev90/tap/apkscan
+```
+
+### One-line installer
+
+Linux and macOS:
+
+```sh
+curl -LsSf https://raw.githubusercontent.com/YoannDev90/android-tools/main/install/install.sh | bash
+```
+
+Windows:
+
+```powershell
+irm https://raw.githubusercontent.com/YoannDev90/android-tools/main/install/install.ps1 | iex
+```
+
+The installer is also the updater: append `| bash -s -- update` on Linux or
+macOS. See the [Linux](https://github.com/YoannDev90/android-tools/blob/main/docs/install-linux.md),
+[macOS](https://github.com/YoannDev90/android-tools/blob/main/docs/install-macos.md)
+and [Windows](https://github.com/YoannDev90/android-tools/blob/main/docs/install-windows.md)
+guides for every channel.
+
+### Requirements
+
+| Requirement | Needed for |
+| --- | --- |
+| Rust stable | `cargo install` |
+| `adb` in `PATH` | Device tools |
+| A connected device or emulator with USB debugging | Device tools |
+| Linux, macOS or Windows | All tools |
+
+## Start with one tool
+
+### Debug: `logstream`
+
+`logcat`, but actually usable. Filter by package, tag or level, search live,
+keep crash history, and switch to JSONL for scripts.
+
+```sh
+logstream --package com.example.app --tag ActivityManager
+logstream --plain --fail-on-crash --out session.log
+```
+
+### UI: `uitool`
+
+Dump the hierarchy, find a node, tap it, take a screenshot. No Appium server,
+no test framework, no ceremony.
+
+```sh
+uitool dump
+uitool tap "Continue"
+uitool shot /tmp/screen.png
+```
+
+### Ship: `apkscan`
+
+Audit an APK before it reaches a device. Check the manifest, permissions,
+components and size — all offline.
+
+```sh
+apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous
+```
+
+## Choose a workflow
+
+| Workflow | Tools | Install |
+| --- | --- | --- |
+| Debug a running app | `logstream`, `atrace`, `android-perf`, `netprof`, `devstate` | `cargo install logstream atrace android-perf netprof devstate` |
+| Drive and inspect the UI | `uitool`, `uiflow`, `layoutlint`, `scenediff` | `cargo install uitool uiflow layoutlint scenediff` |
+| Guard the build in CI | `apkscan`, `resclean`, `assetgen`, `apkctl` | `cargo install apkscan resclean assetgen apkctl` |
+
+## All tools
+
+| Tool | What it does | Install |
+| --- | --- | --- |
+| [`adbkit`](https://crates.io/crates/adbkit) | Shared adb helpers for the workspace — a library, not a binary | `cargo add adbkit` |
+| [`android-perf`](https://crates.io/crates/android-perf) | Live CPU, RAM, battery and FPS samples; cold and warm start benchmarks | `cargo install android-perf` |
+| [`apkctl`](https://crates.io/crates/apkctl) | Install APKs, grant permissions, clear data, restart, kill and uninstall apps | `cargo install apkctl` |
+| [`apkscan`](https://crates.io/crates/apkscan) | Static APK audit: manifest, permissions, components and size, no device | `cargo install apkscan` |
+| [`assetgen`](https://crates.io/crates/assetgen) | Launcher, notification, adaptive, 9-patch and debug-badge assets from one PNG | `cargo install assetgen` |
+| [`atrace`](https://crates.io/crates/atrace) | Capture an Android atrace trace from the connected device | `cargo install atrace` |
+| [`devstate`](https://crates.io/crates/devstate) | Snapshot build, battery, memory, storage, screen and foreground app | `cargo install devstate` |
+| [`dp2px`](https://crates.io/crates/dp2px) | Convert px, dp and sp offline or against the device's real density | `cargo install dp2px` |
+| [`iconkit`](https://crates.io/crates/iconkit) | Search Material Symbols and download SVG or VectorDrawable icons | `cargo install iconkit` |
+| [`layoutlint`](https://crates.io/crates/layoutlint) | Lint touch targets, overlap and labels from a uiautomator dump | `cargo install layoutlint` |
+| [`logstream`](https://crates.io/crates/logstream) | Live Android log streamer with filters, crash detection and JSONL | `cargo install logstream` |
+| [`netprof`](https://crates.io/crates/netprof) | Sample per-interface network throughput on a connected device | `cargo install netprof` |
+| [`resclean`](https://crates.io/crates/resclean) | Find dead `res/` resources and fail CI when the list grows | `cargo install resclean` |
+| [`scenediff`](https://crates.io/crates/scenediff) | Visual regression diff of two screenshots, files or device captures | `cargo install scenediff` |
+| [`svg2vd`](https://crates.io/crates/svg2vd) | Convert SVG to Android VectorDrawable XML, with no Android SDK | `cargo install svg2vd` |
+| [`uiflow`](https://crates.io/crates/uiflow) | Record and replay UI touch flows on a connected device | `cargo install uiflow` |
+| [`uitool`](https://crates.io/crates/uitool) | Dump, find, tap, swipe, type, screenshot and launch over adb | `cargo install uitool` |
+
+## No device required
+
+These tools run on your laptop, in a container, or in CI without an emulator:
+
+- `apkscan` audits an APK.
+- `resclean` scans an Android project.
+- `scenediff` compares two screenshots.
+- `svg2vd` converts an SVG.
+- `dp2px` converts dimensions.
+- `assetgen` generates density assets.
+- `layoutlint` reads a saved uiautomator dump.
+- `iconkit` downloads icons.
+
+## CI examples
+
+```sh
+apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous
+resclean . --baseline resclean.txt
+scenediff before.png after.png --threshold 0.5
+```
+
+Each tool has machine-readable JSON output and predictable exit codes. See the
+[reference](https://github.com/YoannDev90/android-tools/blob/main/docs/reference.md)
+for the details.
+
+## Links
+
+- [GitHub repository](https://github.com/YoannDev90/android-tools)
+- [Releases and binaries](https://github.com/YoannDev90/android-tools/releases)
+- [crates.io](https://crates.io/crates/logstream)
+- [Install guides](https://github.com/YoannDev90/android-tools/tree/main/docs)
+- [Exit codes and JSON output](https://github.com/YoannDev90/android-tools/blob/main/docs/reference.md)
+- [Contributing](https://github.com/YoannDev90/android-tools/blob/main/CONTRIBUTING.md)
+
+MIT licensed. Built in Rust.

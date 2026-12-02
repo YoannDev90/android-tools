@@ -21,3 +21,8 @@ packaging/arch/*/*.log
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Astro site
+/site/node_modules/
+/site/dist/
+/site/.astro/
