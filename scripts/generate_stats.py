@@ -16,7 +16,6 @@ count actually moved, so a routine run leaves git with nothing to commit.
 
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -54,9 +53,11 @@ def github_counts(tools):
             break
         for release in releases:
             for asset in release["assets"]:
-                tool = re.split(r"[-_]", asset["name"], maxsplit=1)[0]
-                if tool in counts:
-                    counts[tool] += asset["download_count"]
+                name = asset["name"]
+                for tool in tools:
+                    if name.startswith((f"{tool}-", f"{tool}_")):
+                        counts[tool] += asset["download_count"]
+                        break
         if len(releases) < 100:
             break
         page += 1

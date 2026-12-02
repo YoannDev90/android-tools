@@ -51,8 +51,8 @@ jobs:
           - resclean
           - scenediff
           - svg2vd
-          - trace
-          - uitest
+          - atrace
+          - uiflow
           - uitool
     steps:
       - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2

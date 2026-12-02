@@ -1,11 +1,11 @@
 ---
-name: uitest
+name: uiflow
 description: Record and replay UI touch flows on a connected Android device, including taps, swipes and multi-touch.
 ---
 
-# uitest
+# uiflow
 
-Record a manual interaction as raw touchscreen events, then replay it.
+Command: `uitest`. Record a manual interaction as raw touchscreen events, then replay it.
 
 ## Common commands
 

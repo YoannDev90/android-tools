@@ -1,6 +1,6 @@
 [package]
 name = "dp2px"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "px ↔ dp ↔ sp converter — offline, or against the device's real density"
 license = "MIT"
@@ -11,6 +11,6 @@ name = "dp2px"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { path = "../adbkit", version = "1.0.0" }
+adbkit = { path = "../adbkit", version = "1.0.1" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

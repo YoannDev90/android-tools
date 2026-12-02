@@ -1,20 +1,21 @@
 [package]
-name = "trace"
-version = "1.0.0"
+name = "atrace"
+version = "1.0.1"
 edition = "2021"
 description = "Capture an Android atrace trace from the connected device"
 license = "MIT"
 
 [metadata]
+binary = "trace"
 long_description = "Starts atrace on the connected device, records for a fixed duration with a configurable ring buffer and category set, stops it, and writes the trace text to the host. Categories are validated against atrace's known set, --list prints them, and --dry-run shows the exact adb commands without touching a device."
-readme = "src/trace/README.md"
-license_file = "src/trace/LICENSE"
-manifest = "src/trace/Cargo.toml"
-entrypoint = "src/trace/src/main.rs"
+readme = "src/atrace/README.md"
+license_file = "src/atrace/LICENSE"
+manifest = "src/atrace/Cargo.toml"
+entrypoint = "src/atrace/src/main.rs"
 category = "development"
 tags = ["android", "adb", "atrace", "trace", "perfetto", "profiling", "performance", "cli"]
 requires = { adb = "Android SDK platform-tools in PATH", device = "Connected device/emulator with USB debugging authorized" }
 features = ["Start/stop atrace with --duration, --buffer-kb and repeatable --category", "Writes the trace to a host file via adb exec-out cat", "Validated category list, --list, and device-free --dry-run", "Cleans up the remote trace file on success and failure"]
-dependencies = { adbkit = "0.1 (path)", anyhow = "1", clap = "4" }
+dependencies = { adbkit = "1.0 (path)", anyhow = "1", clap = "4" }
 tests = true
 source = { files = ["main.rs"] }

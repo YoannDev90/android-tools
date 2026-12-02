@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       packages:
-        description: "Space/comma-separated subset to bootstrap (empty = all 11)"
+        description: "Space/comma-separated subset to bootstrap (empty = all 16)"
         required: false
         type: string
         default: ""
@@ -43,7 +43,7 @@ jobs:
         env:
           PACKAGES: ${{ inputs.packages }}
         run: |
-          all="apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff svg2vd trace uitest uitool"
+          all="apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff svg2vd atrace uiflow uitool"
           chosen="${PACKAGES//,/ }"
           if [ -z "${chosen// /}" ]; then chosen="$all"; fi
           for p in $chosen; do

@@ -1,6 +1,6 @@
-# uitest
+# uiflow
 
-crates.io: `cargo install uiflow` (binary `uitest`).
+Command: `uitest`. Install from crates.io with `cargo install uiflow`.
 
 Record a manual UI run on the device and replay it later — taps, swipes,
 long presses and multi-touch included.
@@ -28,7 +28,7 @@ back with `sendevent`, preserving the delay between them.
 ## Install
 
 ```bash
-cargo install --path src/uitest   # from the repository root
+cargo install --path src/uiflow   # from the repository root
 ```
 
 ## Flow format

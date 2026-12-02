@@ -1,6 +1,6 @@
 [package]
 name = "iconkit"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Material Symbols icon search and downloader — browse fonts.google.com/icons, fetch SVG or VectorDrawable"
 license = "MIT"
@@ -18,6 +18,6 @@ serde_json = "1"
 # The SVG → VectorDrawable emitter next door: `get --vd` is exactly it.
 # `version` keeps the crate publishable to crates.io, `path` keeps the
 # workspace build local.
-svg2vd = { version = "1.0.0", path = "../svg2vd" }
+svg2vd = { version = "1.0.1", path = "../svg2vd" }
 # Sync HTTP with rustls — a CLI wants no async runtime for two GETs.
 ureq = "3"

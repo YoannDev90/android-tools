@@ -16,10 +16,10 @@ For every tool (all of them, in lockstep — one version across the workspace):
 | Homebrew | `YoannDev90/homebrew-tap`, fed by `homebrew.yml` from the release `.rb` assets |
 | .deb / .rpm | `amd64` + `arm64`, attached to the same release (`packages.yml`) |
 | Arch | one source PKGBUILD per tool, `packaging/arch/<tool>/PKGBUILD` (`make_pkgbuild.py`) |
-| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`); `trace` and `uitest` are published as `atrace` and `uiflow` because their names are owned upstream |
+| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`) |
 | winget | one manifest per tool (`winget.yml`); a new identifier needs `winget-bootstrap.yml` once |
 
-`cargo install atrace` installs the `trace` binary; `cargo install uiflow` installs `uitest`.
+`atrace` installs the `trace` binary; `uiflow` installs `uitest`.
 
 ## Cut a release
 
@@ -29,7 +29,7 @@ For every tool (all of them, in lockstep — one version across the workspace):
 
    ```bash
    for c in adbkit apkscan apkctl assetgen devstate dp2px iconkit layoutlint \
-            logstream netprof android-perf resclean scenediff svg2vd trace uitest uitool; do
+            logstream netprof android-perf resclean scenediff svg2vd atrace uiflow uitool; do
      sed -i "s/^version = \".*\"/version = \"X.Y.Z\"/" src/$c/Cargo.toml
    done
    ```
@@ -124,6 +124,8 @@ winget install YoannDev90.apkctl
 - **crates.io names are permanent.** `appctl` and `dpx` were taken, hence
   `apkctl` and `dp2px`; the binaries keep those names. `perf` was already
   taken, so the package is `android-perf` and the installed binary is `perf`.
+  `trace` and `uitest` were owned by other accounts, hence `atrace` and
+  `uiflow`; their binaries remain `trace` and `uitest`.
 - The Linux binaries are linked against **musl**, statically: one binary runs
   on Debian, Ubuntu, Alpine, Fedora, Arch… without rebuilds.
 - `pr-run-mode = "plan"` in `dist-workspace.toml` makes PRs run `dist plan`, so

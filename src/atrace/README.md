@@ -1,6 +1,6 @@
-# trace
+# atrace
 
-crates.io: `cargo install atrace` (binary `trace`).
+Command: `trace`. Install from crates.io with `cargo install atrace`.
 
 Capture an Android `atrace` trace from the connected device and save it on
 the host.

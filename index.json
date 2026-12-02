@@ -1,11 +1,11 @@
 {
   "name": "android-tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "adb-based tools for Android development, written in Rust.",
   "license": "MIT",
   "language": "rust",
   "edition": "2021",
-  "catalog_updated": "2026-12-01",
+  "catalog_updated": "2026-12-02",
   "repository": {
     "type": "git",
     "root": ".",
@@ -32,7 +32,7 @@
       "id": "adbkit",
       "name": "adbkit",
       "path": "src/adbkit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -79,7 +79,7 @@
       "id": "android-perf",
       "name": "android-perf",
       "path": "src/android-perf",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -143,7 +143,7 @@
       "id": "apkctl",
       "name": "apkctl",
       "path": "src/apkctl",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -200,7 +200,7 @@
       "id": "apkscan",
       "name": "apkscan",
       "path": "src/apkscan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -253,7 +253,7 @@
       "id": "assetgen",
       "name": "assetgen",
       "path": "src/assetgen",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -301,10 +301,59 @@
       }
     },
     {
+      "id": "atrace",
+      "name": "atrace",
+      "path": "src/atrace",
+      "version": "1.0.1",
+      "edition": "2021",
+      "language": "rust",
+      "license": "MIT",
+      "description": "Capture an Android atrace trace from the connected device",
+      "long_description": "Starts atrace on the connected device, records for a fixed duration with a configurable ring buffer and category set, stops it, and writes the trace text to the host. Categories are validated against atrace's known set, --list prints them, and --dry-run shows the exact adb commands without touching a device.",
+      "readme": "src/atrace/README.md",
+      "license_file": "src/atrace/LICENSE",
+      "manifest": "src/atrace/Cargo.toml",
+      "entrypoint": "src/atrace/src/main.rs",
+      "category": "development",
+      "tags": [
+        "android",
+        "adb",
+        "atrace",
+        "trace",
+        "perfetto",
+        "profiling",
+        "performance",
+        "cli"
+      ],
+      "requires": {
+        "adb": "Android SDK platform-tools in PATH",
+        "device": "Connected device/emulator with USB debugging authorized"
+      },
+      "features": [
+        "Start/stop atrace with --duration, --buffer-kb and repeatable --category",
+        "Writes the trace to a host file via adb exec-out cat",
+        "Validated category list, --list, and device-free --dry-run",
+        "Cleans up the remote trace file on success and failure"
+      ],
+      "dependencies": {
+        "adbkit": "1.0 (path)",
+        "anyhow": "1",
+        "clap": "4"
+      },
+      "tests": true,
+      "source": {
+        "files": [
+          "main.rs"
+        ],
+        "loc": 159
+      },
+      "binary": "trace"
+    },
+    {
       "id": "devstate",
       "name": "devstate",
       "path": "src/devstate",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -355,7 +404,7 @@
       "id": "dp2px",
       "name": "dp2px",
       "path": "src/dp2px",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -403,7 +452,7 @@
       "id": "iconkit",
       "name": "iconkit",
       "path": "src/iconkit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -460,7 +509,7 @@
       "id": "layoutlint",
       "name": "layoutlint",
       "path": "src/layoutlint",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -514,7 +563,7 @@
       "id": "logstream",
       "name": "logstream",
       "path": "src/logstream",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -576,7 +625,7 @@
       "id": "netprof",
       "name": "netprof",
       "path": "src/netprof",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -627,7 +676,7 @@
       "id": "resclean",
       "name": "resclean",
       "path": "src/resclean",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -677,7 +726,7 @@
       "id": "scenediff",
       "name": "scenediff",
       "path": "src/scenediff",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -731,7 +780,7 @@
       "id": "svg2vd",
       "name": "svg2vd",
       "path": "src/svg2vd",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
@@ -778,67 +827,19 @@
       }
     },
     {
-      "id": "trace",
-      "name": "trace",
-      "path": "src/trace",
-      "version": "1.0.0",
-      "edition": "2021",
-      "language": "rust",
-      "license": "MIT",
-      "description": "Capture an Android atrace trace from the connected device",
-      "long_description": "Starts atrace on the connected device, records for a fixed duration with a configurable ring buffer and category set, stops it, and writes the trace text to the host. Categories are validated against atrace's known set, --list prints them, and --dry-run shows the exact adb commands without touching a device.",
-      "readme": "src/trace/README.md",
-      "license_file": "src/trace/LICENSE",
-      "manifest": "src/trace/Cargo.toml",
-      "entrypoint": "src/trace/src/main.rs",
-      "category": "development",
-      "tags": [
-        "android",
-        "adb",
-        "atrace",
-        "trace",
-        "perfetto",
-        "profiling",
-        "performance",
-        "cli"
-      ],
-      "requires": {
-        "adb": "Android SDK platform-tools in PATH",
-        "device": "Connected device/emulator with USB debugging authorized"
-      },
-      "features": [
-        "Start/stop atrace with --duration, --buffer-kb and repeatable --category",
-        "Writes the trace to a host file via adb exec-out cat",
-        "Validated category list, --list, and device-free --dry-run",
-        "Cleans up the remote trace file on success and failure"
-      ],
-      "dependencies": {
-        "adbkit": "0.1 (path)",
-        "anyhow": "1",
-        "clap": "4"
-      },
-      "tests": true,
-      "source": {
-        "files": [
-          "main.rs"
-        ],
-        "loc": 159
-      }
-    },
-    {
-      "id": "uitest",
-      "name": "uitest",
-      "path": "src/uitest",
-      "version": "1.0.0",
+      "id": "uiflow",
+      "name": "uiflow",
+      "path": "src/uiflow",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",
       "description": "Record and replay UI touch flows on a connected Android device",
       "long_description": "Records the touchscreen events of a manual run with `getevent -t`, saves them as a small JSON flow, and replays the same events with `sendevent`. The recorder auto-detects the touchscreen from `getevent -pl` (or accepts --device), keeps timestamps, and supports multi-touch, swipes and long presses because it stores raw evdev events. Replay can override the device path after moving to another unit and scale all waits; --dry-run prints the summary without touching a device. Device paths and event values are validated before becoming a shell command.",
-      "readme": "src/uitest/README.md",
-      "license_file": "src/uitest/LICENSE",
-      "manifest": "src/uitest/Cargo.toml",
-      "entrypoint": "src/uitest/src/main.rs",
+      "readme": "src/uiflow/README.md",
+      "license_file": "src/uiflow/LICENSE",
+      "manifest": "src/uiflow/Cargo.toml",
+      "entrypoint": "src/uiflow/src/main.rs",
       "category": "testing",
       "tags": [
         "android",
@@ -865,7 +866,7 @@
         "Device paths and event values are validated before shell use"
       ],
       "dependencies": {
-        "adbkit": "0.1 (path)",
+        "adbkit": "1.0 (path)",
         "anyhow": "1",
         "clap": "4",
         "serde": "1",
@@ -877,13 +878,14 @@
           "main.rs"
         ],
         "loc": 392
-      }
+      },
+      "binary": "uitest"
     },
     {
       "id": "uitool",
       "name": "uitool",
       "path": "src/uitool",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "edition": "2021",
       "language": "rust",
       "license": "MIT",

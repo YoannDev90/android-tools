@@ -6,6 +6,20 @@ crate versions in `Cargo.toml`.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-02
+
+### Changed
+
+- Renamed the `trace` crate/tool to `atrace` and `uitest` to `uiflow`
+  because the original names belong to other crates.io accounts. The
+  binaries remain `trace` and `uitest`.
+
+### Fixed
+
+- Download stats now match GitHub release assets by full tool prefix, so
+  hyphenated tools such as `android-perf` are counted correctly.
+
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

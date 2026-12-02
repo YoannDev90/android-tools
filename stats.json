@@ -1,5 +1,5 @@
 {
-  "total": 287030,
+  "total": 889,
   "tools": {
     "adbkit": {
       "github": 0,
@@ -7,9 +7,9 @@
       "total": 154
     },
     "android-perf": {
-      "github": 0,
+      "github": 16,
       "crates_io": 1,
-      "total": 1
+      "total": 17
     },
     "apkctl": {
       "github": 66,
@@ -25,6 +25,11 @@
       "github": 49,
       "crates_io": 12,
       "total": 61
+    },
+    "atrace": {
+      "github": 0,
+      "crates_io": 0,
+      "total": 0
     },
     "devstate": {
       "github": 15,
@@ -71,15 +76,10 @@
       "crates_io": 33,
       "total": 84
     },
-    "trace": {
-      "github": 15,
-      "crates_io": 285076,
-      "total": 285091
-    },
-    "uitest": {
-      "github": 15,
-      "crates_io": 1051,
-      "total": 1066
+    "uiflow": {
+      "github": 0,
+      "crates_io": 0,
+      "total": 0
     },
     "uitool": {
       "github": 49,

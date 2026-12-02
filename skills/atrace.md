@@ -1,11 +1,11 @@
 ---
-name: trace
+name: atrace
 description: Capture an Android atrace trace from the connected device to a host file.
 ---
 
-# trace
+# atrace
 
-Start, stop and save an `atrace` capture.
+Command: `trace`. Start, stop and save an `atrace` capture.
 
 ## Common commands
 

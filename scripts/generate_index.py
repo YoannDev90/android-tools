@@ -77,7 +77,7 @@ def generate_index(root_dir, output_path):
 
     index = {
         "name": "android-tools",
-        "version": "1.0.0",
+        "version": tools[0]["version"] if tools else "0.0.0",
         "description": "adb-based tools for Android development, written in Rust.",
         "license": "MIT",
         "language": "rust",

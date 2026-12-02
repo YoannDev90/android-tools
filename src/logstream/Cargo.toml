@@ -1,6 +1,6 @@
 [package]
 name = "logstream"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Live Android log streamer - logcat, but actually nice"
 license = "MIT"
@@ -11,7 +11,7 @@ name = "logstream"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { path = "../adbkit", version = "1.0.0" }
+adbkit = { path = "../adbkit", version = "1.0.1" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29"
