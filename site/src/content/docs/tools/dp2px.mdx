@@ -1,0 +1,77 @@
+---
+title: dp2px
+description: "Convert px, dp and sp offline or against the device real density."
+sidebar:
+  order: 7
+---
+
+`dp2px` converts Android dimensions between px, dp and sp. It accepts several
+values at once, prints one result per line, and honours a custom font scale for
+`sp`. `--device` reads the real density from `wm density`, preferring the
+override density when one is set.
+
+| | |
+| --- | --- |
+| Crate | [`dp2px`](https://crates.io/crates/dp2px) |
+| Binary | `dp2px` |
+| Device | Optional — only `--device` reads the device density |
+| JSON | No JSON mode — one result per line |
+
+## Install
+
+```bash
+cargo install dp2px
+```
+
+Without `--device`, conversion is pure and offline. The default density is
+160 dpi (mdpi); pass `--density` or `--device` for real screen values.
+
+## Examples
+
+```bash
+# Offline: 1080 px at the mdpi baseline
+dp2px 1080
+
+# 48 dp at 440 dpi
+dp2px 48 --from dp --to px --density 440
+
+# Use the connected device's real density, including display scaling
+dp2px 48 72 96 --from dp --to px --device
+```
+
+## Output
+
+There is no JSON mode. Values print with at most two decimals and trailing
+zeros dropped:
+
+```text
+$ dp2px 48 72 --from dp --to px --density 440
+132
+198
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Conversion completed |
+| `1` | Bad arguments, bad density, zero font scale, or an adb failure |
+
+## CI snippet
+
+```yaml
+- run: cargo install dp2px
+- run: test "$(dp2px 48 --from dp --to px --density 440)" = "132"
+```
+
+## Limitations
+
+- The baseline is 160 dpi; `--density` or `--device` is required for real screen values.
+- `sp` conversions need the correct `--font-scale`; it is not read from the device.
+- `--device` and `--density` are mutually exclusive.
+- No JSON mode; results are plain lines.
+
+## Related
+
+- [`layoutlint`](../layoutlint/) uses the same px→dp density rules.
+- [`uitool`](../uitool/) when you need the device density while inspecting a screen.

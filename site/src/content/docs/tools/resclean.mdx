@@ -1,0 +1,85 @@
+---
+title: resclean
+description: "Find dead res/ resources in an Android project and fail CI when the list grows."
+sidebar:
+  order: 12
+---
+
+`resclean` finds resources an Android project defines but never uses. It walks
+`res/` files and values entries, cross-references layouts, menus, manifests,
+other resource XML and Kotlin/Java code (`R.*` and `R2.*`), and reports dead
+resources as text or JSON. A baseline lets you accept known dead resources
+while failing only on new ones.
+
+| | |
+| --- | --- |
+| Crate | [`resclean`](https://crates.io/crates/resclean) |
+| Binary | `resclean` |
+| Device | No — source scan, no Android SDK |
+| JSON | Yes — `--json` report |
+
+## Install
+
+```bash
+cargo install resclean
+```
+
+`resclean` scans source and `res/` XML directly. It does not need a device,
+`aapt` or Gradle.
+
+## Examples
+
+```bash
+# Scan the current project
+resclean .
+
+# Machine-readable report
+resclean app/ --json
+
+# Accept current dead resources, fail only on new ones
+resclean app/ --write-baseline dead.txt
+resclean app/ --baseline dead.txt
+```
+
+## Output
+
+```json
+{
+  "dead": {"string": ["unused"], "drawable": ["orphan"]},
+  "defined": 12,
+  "referenced": 10,
+  "total": 2,
+  "failed": true
+}
+```
+
+`dead` maps resource kind to sorted names; `failed` follows the exit
+contract and is `false` under `--warn-only`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | No dead resource, or `--warn-only` |
+| `1` | At least one dead resource |
+| `2` | Unreadable path, bad `--keep` regex, or another error |
+
+## CI snippet
+
+```yaml
+- run: cargo install resclean
+- run: resclean . --baseline resclean.txt
+```
+
+## Limitations
+
+- Static text scan: resources reached through `getIdentifier()` need `--keep` patterns.
+- No cascade analysis; a resource referenced only by another dead resource still counts as used.
+- `attr` is never reported, and `tools:` preview attributes count as used.
+- Build, `.gradle`, `.git` and similar directories are skipped.
+- It finds dead resources; it does not remove them or run resource shrinking.
+
+## Related
+
+- [`apkscan`](../apkscan/) to audit the built APK instead of the source.
+- [`layoutlint`](../layoutlint/) for UI-level checks.

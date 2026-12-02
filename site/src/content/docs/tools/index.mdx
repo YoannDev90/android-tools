@@ -1,0 +1,41 @@
+---
+title: All tools
+description: "Every CLI and library in the android-tools workspace."
+sidebar:
+  label: All tools
+  order: 0
+---
+
+The workspace ships 16 small CLIs plus the shared `adbkit` library. Each page
+covers install, real examples, machine-readable output, exit codes, a CI
+snippet and the tool's limits.
+
+| Tool | Binary | Device | JSON | What it does |
+| --- | --- | --- | --- | --- |
+| [`android-perf`](android-perf/) | `perf` | Yes — `adb` plus an authorized device | Yes — `--json` on `sample`, `start` and `compare` | Sample CPU, RAM, battery and FPS, and benchmark cold or warm app starts. |
+| [`apkctl`](apkctl/) | `apkctl` | Yes — `adb` plus an authorized device | Yes — global `--json` report | Install APKs, grant permissions, clear data or cache, restart, kill and uninstall apps. |
+| [`apkscan`](apkscan/) | `apkscan` | No — offline, no Android SDK | Yes — `--json` report | Static APK audit: manifest, permissions, components and size, with no device. |
+| [`assetgen`](assetgen/) | `assetgen` | No — offline, no Android SDK | No JSON mode — prints one line per written file | Generate Android density assets from one source PNG: launcher, notification, adaptive, 9-patch and debug badges. |
+| [`atrace`](atrace/) | `trace` | Yes — `adb` plus an authorized device | No JSON mode — writes a trace text file | Capture an Android atrace trace from a connected device. |
+| [`devstate`](devstate/) | `devstate` | Yes — `adb` plus an authorized device | Yes — `--json`, and `--all --json` for an array | Snapshot a connected Android device: build, battery, memory, storage, screen and foreground app. |
+| [`dp2px`](dp2px/) | `dp2px` | Optional — only `--device` reads the device density | No JSON mode — one result per line | Convert px, dp and sp offline or against the device real density. |
+| [`iconkit`](iconkit/) | `iconkit` | No — network for the catalog and downloads | Yes — `search --json` and `info --json` | Search Material Symbols and download SVG or VectorDrawable icons. |
+| [`layoutlint`](layoutlint/) | `layoutlint` | Optional — `--device` dumps; `--xml` replays offline | Yes — `--json` report | Lint touch targets, overlap and labels from a uiautomator dump. |
+| [`logstream`](logstream/) | `logstream` | Yes for live mode — `--file` replays without a device | Yes — `--json` JSONL; `--plain` for text | Live Android log streamer with filters, crash detection and JSONL. |
+| [`netprof`](netprof/) | `netprof` | Yes — `adb` plus an authorized device | Yes — `--json` summary | Sample per-interface network throughput on a connected Android device. |
+| [`resclean`](resclean/) | `resclean` | No — source scan, no Android SDK | Yes — `--json` report | Find dead res/ resources in an Android project and fail CI when the list grows. |
+| [`scenediff`](scenediff/) | `scenediff` | Optional — `--device` captures twice; files work offline | Yes — `--json` report | Visual regression diff of two screenshots, files or device captures. |
+| [`svg2vd`](svg2vd/) | `svg2vd` | No — pure conversion | No JSON mode — writes VectorDrawable XML | Convert SVG into Android VectorDrawable XML, with no Android SDK. |
+| [`uiflow`](uiflow/) | `uitest` | Yes — `adb` plus an authorized device; `--dry-run` is offline | The flow file is JSON; there is no JSON report | Record and replay UI touch flows on a connected Android device. |
+| [`uitool`](uitool/) | `uitool` | Yes — `adb` plus an authorized, awake device | Yes — `dump --json` and `find --json` | Practical Android UI driver: dump, find, tap, swipe, type, screenshot and launch over adb. |
+| [`adbkit`](adbkit/) | None — library crate | Depends on the helper you call | N/A — library, no CLI output | Shared adb helpers for the android-tools workspace: device picking, shell wrappers and hierarchy parsing. |## Choose by workflow
+
+- **Debug a running app:** [`logstream`](logstream/), [`atrace`](atrace/), [`android-perf`](android-perf/), [`netprof`](netprof/), [`devstate`](devstate/).
+- **Drive and inspect the UI:** [`uitool`](uitool/), [`uiflow`](uiflow/), [`layoutlint`](layoutlint/), [`scenediff`](scenediff/).
+- **Guard the build:** [`apkscan`](apkscan/), [`resclean`](resclean/), [`assetgen`](assetgen/), [`apkctl`](apkctl/).
+- **Work offline:** [`apkscan`](apkscan/), [`resclean`](resclean/), [`scenediff`](scenediff/), [`svg2vd`](svg2vd/), [`dp2px`](dp2px/), [`assetgen`](assetgen/), [`layoutlint`](layoutlint/), [`iconkit`](iconkit/).
+
+See also the three focused comparisons:
+[`logstream vs logcat`](../comparisons/logstream-vs-logcat/),
+[`uitool vs Appium`](../comparisons/uitool-vs-appium/) and
+[`apkscan vs apkanalyzer`](../comparisons/apkscan-vs-apkanalyzer/).

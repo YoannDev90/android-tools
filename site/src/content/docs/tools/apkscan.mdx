@@ -1,0 +1,94 @@
+---
+title: apkscan
+description: "Static APK audit: manifest, permissions, components and size, with no device."
+sidebar:
+  order: 3
+---
+
+`apkscan` audits an APK on the host: package and version, min/target SDK,
+debuggable flag, requested permissions with dangerous ones marked, activities,
+services, receivers, providers, `uses-feature` entries, APK size and the
+largest ZIP entries. The CI gates turn a release check into one command.
+
+| | |
+| --- | --- |
+| Crate | [`apkscan`](https://crates.io/crates/apkscan) |
+| Binary | `apkscan` |
+| Device | No — offline, no Android SDK |
+| JSON | Yes — `--json` report |
+
+## Install
+
+```bash
+cargo install apkscan
+```
+
+`apkscan` reads the APK ZIP directly. It does not need `adb`, a connected
+device, `aapt` or the Android SDK.
+
+## Examples
+
+```bash
+# Human-readable audit
+apkscan app-release.apk
+
+# Machine-readable report
+apkscan app-release.apk --json > audit.json
+
+# CI gates: no debuggable release, no dangerous permissions, INTERNET required
+apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous \
+  --require-permission android.permission.INTERNET
+```
+
+## Output
+
+```json
+{
+  "file": "app.apk",
+  "size_bytes": 1234567,
+  "package": "com.example.app",
+  "version_code": 42,
+  "version_name": "1.2.3",
+  "min_sdk": "24",
+  "target_sdk": "34",
+  "debuggable": false,
+  "permissions": ["android.permission.INTERNET"],
+  "dangerous_permissions": [],
+  "components": [],
+  "uses_features": [],
+  "entries": [{"name": "classes.dex", "bytes": 900000}],
+  "failures": []
+}
+```
+
+Gate failures are also listed in `failures`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Audit passed |
+| `1` | A CI gate failed |
+| `2` | The APK could not be read or parsed |
+
+## CI snippet
+
+```yaml
+- uses: actions/checkout@v7
+- uses: dtolnay/rust-toolchain@stable
+- run: cargo install apkscan
+- run: apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous
+```
+
+## Limitations
+
+- ZIP64 APKs are rejected instead of being partially read.
+- Labels stored as resource references (`@0x7f...`) are reported by reference; `resources.arsc` is not resolved.
+- Split APKs are audited one file at a time; pass each split separately.
+- It is a manifest and ZIP audit, not a full binary analysis: no signature verification and no DEX inspection.
+
+## Related
+
+- [apkscan vs apkanalyzer](../../comparisons/apkscan-vs-apkanalyzer/) for the deeper SDK tool comparison.
+- [`apkctl`](../apkctl/) to install and exercise the APK.
+- [`resclean`](../resclean/) to find dead resources in the source tree.

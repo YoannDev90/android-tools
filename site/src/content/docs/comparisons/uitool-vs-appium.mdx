@@ -1,0 +1,74 @@
+---
+title: uitool vs Appium
+description: "A small adb UI driver or a full cross-platform test framework: which one fits the job."
+sidebar:
+  order: 2
+---
+
+`uitool` and Appium both drive a device UI, but they sit at different layers.
+`uitool` is a CLI that performs one action and exits. Appium is a test server
+and client library with sessions, selectors, waits and reporting.
+
+| | `uitool` | Appium |
+| --- | --- | --- |
+| Setup | `cargo install uitool` + `adb` | Appium server, driver, client library |
+| Language | Shell, any language that can run a command | Java, Python, JS, Ruby, C#, … |
+| Protocol | One process per command | WebDriver/HTTP session |
+| Selectors | Text, content-desc, coordinates | Accessibility id, id, XPath, class, … |
+| Waits | `uitool wait` | Explicit and implicit waits |
+| Assertions | Your shell/test runner | Your test framework |
+| Reporting | Your CI logs | Test framework reports |
+| iOS | No | Yes, with the XCUITest driver |
+| Device farm | Bring your own adb | Cloud and self-hosted grids |
+| Cross-platform | Android only | Android and iOS |
+| Best for | Quick scripts, smoke checks, debugging | Large regression suites and teams |
+
+## What Appium is better at
+
+- Long-lived test suites with page objects, fixtures and rich assertions.
+- iOS and Android from one test codebase.
+- Device farms, parallel sessions and detailed test reports.
+- Teams already standardized on WebDriver and a test framework.
+
+## What uitool is better at
+
+- A one-line smoke test in CI: wait for a label, tap it, take a screenshot.
+- Shell scripts and Makefiles that should not start a server.
+- Debugging a screen by hand: dump the hierarchy, find a label, tap it.
+- Keeping the dependency surface to `adb` plus one binary.
+
+## Same intent, different shape
+
+```bash
+# uitool: wait for a label, tap it, capture the result
+uitool wait "Continue" -t 20
+uitool tap "Continue"
+uitool shot -o /tmp/after.png
+```
+
+```python
+# Appium: the same interaction inside a test session
+from appium.webdriver.common.appiumby import AppiumBy
+
+el = WebDriverWait(driver, 20).until(
+    EC.element_to_be_clickable((AppiumBy.ACCESSIBILITY_ID, "Continue"))
+)
+el.click()
+driver.save_screenshot("/tmp/after.png")
+```
+
+## When to use which
+
+Use **Appium** when you need a cross-platform test suite, a device grid,
+reporting and a team-scale framework. Use **uitool** when you need a reliable
+UI action from a shell, a small CI smoke test, or a fast way to inspect and
+drive the current screen without a server.
+
+They can coexist: use `uitool` for local debugging and fast smoke checks, and
+Appium for the long regression suite.
+
+## Related
+
+- [`uitool` tool page](../../tools/uitool/)
+- [`uiflow`](../../tools/uiflow/) to replay a recorded touch flow
+- [`layoutlint`](../../tools/layoutlint/) to lint the dumped hierarchy

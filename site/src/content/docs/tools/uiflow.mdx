@@ -1,0 +1,91 @@
+---
+title: uiflow
+description: "Record and replay UI touch flows on a connected Android device."
+sidebar:
+  order: 15
+---
+
+`uiflow` records the raw touchscreen events of a manual run with `getevent -t`
+and replays them with `sendevent`. Because it stores evdev events, multi-touch,
+swipes and long presses survive. The recorder auto-detects the touchscreen or
+accepts an explicit device path, and replay can scale all waits.
+
+| | |
+| --- | --- |
+| Crate | [`uiflow`](https://crates.io/crates/uiflow) |
+| Binary | `uitest` |
+| Device | Yes — `adb` plus an authorized device; `--dry-run` is offline |
+| JSON | The flow file is JSON; there is no JSON report |
+
+## Install
+
+```bash
+cargo install uiflow
+```
+
+The crate is `uiflow`; the installed command is `uitest`. Recording and replay
+need `adb` and a device, while `replay --dry-run` parses and validates a flow
+without one.
+
+## Examples
+
+```bash
+# Record 20 seconds of interaction into a JSON flow
+uitest record --duration 20 --output login.json
+
+# Replay it on the same device
+uitest replay login.json
+
+# Check a flow without touching a device, at half speed
+uitest replay login.json --scale 2.0 --dry-run
+```
+
+## Output
+
+The recorded flow is plain JSON and can be checked into a test repository:
+
+```json
+{
+  "version": 1,
+  "serial": "emulator-5554",
+  "device": "/dev/input/event3",
+  "duration_ms": 2340,
+  "events": [
+    {"at_ms": 0, "type": 3, "code": 57, "value": 1},
+    {"at_ms": 12, "type": 3, "code": 53, "value": 540}
+  ]
+}
+```
+
+`type`, `code` and `value` are the raw evdev values printed by `getevent`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Recording or replay completed |
+| `1` | Bad flow, no touchscreen, no device, or an adb failure |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install uiflow
+      uitest replay login.json --scale 1.0
+```
+
+## Limitations
+
+- Raw evdev replay is device- and resolution-specific; use `--device` after moving to another unit.
+- It records touchscreen events only, not keyboard, sensors or assertions.
+- `--scale` changes waits only, not event coordinates.
+- Auto-detection can be ambiguous on devices with several touch nodes; pass `--device`.
+- The flow file is JSON, but there is no JSON report and no built-in test runner.
+
+## Related
+
+- [`uitool`](../uitool/) for label-based actions and screenshots.
+- [`layoutlint`](../layoutlint/) to lint the resulting screen.

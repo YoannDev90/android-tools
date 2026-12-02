@@ -1,0 +1,94 @@
+---
+title: apkctl
+description: "Install APKs, grant permissions, clear data or cache, restart, kill and uninstall apps."
+sidebar:
+  order: 2
+---
+
+`apkctl` puts the app-lifecycle actions normally hidden behind IDE menus on
+the command line: install, grant, revoke, clear-data, clear-cache, kill,
+restart, uninstall, open Settings, open a deep link and wait for boot. It can
+act on one device, several `-s` serials, or every connected device with
+`--all`.
+
+| | |
+| --- | --- |
+| Crate | [`apkctl`](https://crates.io/crates/apkctl) |
+| Binary | `apkctl` |
+| Device | Yes — `adb` plus an authorized device |
+| JSON | Yes — global `--json` report |
+
+## Install
+
+```bash
+cargo install apkctl
+```
+
+Most actions need the package to be installed already. `install` and
+`install-multiple` are the exception: they take APK paths from the host.
+
+## Examples
+
+```bash
+# Install a debug build, replacing an existing package and granting permissions
+apkctl install app-debug.apk -r -g
+
+# Force-stop and relaunch on the launcher activity resolved at runtime
+apkctl restart com.example.app
+
+# Clear the cache on every connected device and emit one JSON report
+apkctl --all --json clear-cache com.example.app
+```
+
+## Output
+
+`--json` emits one document for the whole run, whatever the number of devices:
+
+```json
+{
+  "action": "kill",
+  "target": "com.example.app",
+  "ok": false,
+  "results": [
+    {"serial": "emulator-5554", "ok": true, "detail": "stopped"},
+    {"serial": "R58M12345", "ok": false, "error": "device offline"}
+  ]
+}
+```
+
+`ok` is true only when every device succeeded. The process exit code follows
+the same rule.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Every targeted device succeeded |
+| `1` | At least one device failed, or the command itself failed |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install apkctl
+      apkctl install app-debug.apk
+      apkctl grant com.example.app android.permission.CAMERA
+      apkctl kill com.example.app
+```
+
+## Limitations
+
+- Requires `adb` and an authorized device.
+- `clear-cache` uses `pm clear --cache-only`, which needs Android 13 / API 33+. On older releases it falls back to `run-as` only for debuggable apps; otherwise the error points at `apkctl settings`.
+- `--global` clears every app's cache on the device, not just one package.
+- Install success requires the literal `Success` line from `adb`, not only exit code 0.
+- The tool drives Android only; there is no iOS equivalent.
+
+## Related
+
+- [`apkscan`](../apkscan/) to audit the APK before installing it.
+- [`uitool`](../uitool/) to drive the app after it starts.
+- [`logstream`](../logstream/) to watch the app while it runs.

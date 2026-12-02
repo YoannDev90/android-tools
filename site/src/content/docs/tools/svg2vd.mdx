@@ -1,0 +1,83 @@
+---
+title: svg2vd
+description: "Convert SVG into Android VectorDrawable XML, with no Android SDK."
+sidebar:
+  order: 14
+---
+
+`svg2vd` converts an SVG into an Android VectorDrawable XML. Shapes become
+`pathData`, fills carry the alpha byte and `evenOdd` fill type, strokes keep
+their color, width, caps, joins, miter limit and dashes, and transforms are
+baked into coordinates. Clipped groups become `<group>` with `<clip-path>`.
+
+| | |
+| --- | --- |
+| Crate | [`svg2vd`](https://crates.io/crates/svg2vd) |
+| Binary | `svg2vd` |
+| Device | No — pure conversion |
+| JSON | No JSON mode — writes VectorDrawable XML |
+
+## Install
+
+```bash
+cargo install svg2vd
+```
+
+`svg2vd` is pure: no device, no `adb`, no Android SDK. It reads a file or
+stdin and writes a VectorDrawable XML file or stdout.
+
+## Examples
+
+```bash
+# Write icon.xml next to icon.svg
+svg2vd icon.svg
+
+# Write directly into an Android resource folder
+svg2vd icon.svg -o app/src/main/res/drawable/icon.xml
+
+# stdin to stdout, pipe-friendly
+svg2vd - -o - < icon.svg
+```
+
+## Output
+
+There is no JSON mode. The output is a VectorDrawable XML document:
+
+```xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 2 L2 22 L22 22 L12 2 Z"
+        android:fillColor="#FFFF0000"/>
+</vector>
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Conversion completed |
+| `1` | Unreadable input, empty SVG, or a conversion error |
+
+## CI snippet
+
+```yaml
+- run: cargo install svg2vd
+- run: svg2vd icon.svg -o app/src/main/res/drawable/icon.xml
+- run: test -s app/src/main/res/drawable/icon.xml
+```
+
+## Limitations
+
+- Gradients fall back to their first stop color; patterns fall back to black, with a warning.
+- Text and images are skipped, and group opacity is approximated with a warning.
+- Only features VectorDrawable can represent are emitted; SVG filters and blend modes are not supported.
+- The output is XML, not a JSON report.
+
+## Related
+
+- [`iconkit`](../iconkit/) to download Material Symbols and emit VectorDrawable XML.
+- [`assetgen`](../assetgen/) for density PNGs rather than vectors.

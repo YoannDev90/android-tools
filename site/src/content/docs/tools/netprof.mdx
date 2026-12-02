@@ -1,0 +1,92 @@
+---
+title: netprof
+description: "Sample per-interface network throughput on a connected Android device."
+sidebar:
+  order: 11
+---
+
+`netprof` samples `/proc/net/dev` at a configurable interval and reports
+receive and transmit throughput: per-sample rates, totals, averages and peaks.
+The interface is auto-picked from `wlan0`, `rmnet_data0`, `eth0` and `radio0`,
+or passed explicitly.
+
+| | |
+| --- | --- |
+| Crate | [`netprof`](https://crates.io/crates/netprof) |
+| Binary | `netprof` |
+| Device | Yes — `adb` plus an authorized device |
+| JSON | Yes — `--json` summary |
+
+## Install
+
+```bash
+cargo install netprof
+```
+
+`netprof` samples `/proc/net/dev` on the device. It reports interface-level
+traffic, not per-app usage.
+
+## Examples
+
+```bash
+# Ten seconds at one-second intervals, auto-picked interface
+netprof
+
+# A specific interface for 30 seconds
+netprof --interface wlan0 --duration 30
+
+# Fast samples with a JSON summary
+netprof --interval-ms 250 --duration 5 --json
+```
+
+## Output
+
+```json
+{
+  "interface": "wlan0",
+  "duration_ms": 10000,
+  "samples": [
+    {"elapsed_ms": 0, "rx_bytes": 0, "tx_bytes": 0, "rx_bps": 0.0, "tx_bps": 0.0}
+  ],
+  "rx_total": 123456,
+  "tx_total": 12345,
+  "rx_bps": 12345.6,
+  "tx_bps": 1234.5,
+  "rx_peak_bps": 234567.0,
+  "tx_peak_bps": 34567.0
+}
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Sampling completed |
+| `1` | Bad arguments, no device, or an adb failure |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install netprof
+      netprof --duration 10 --json > netprof.json
+- uses: actions/upload-artifact@v4
+  with:
+    name: netprof
+    path: netprof.json
+```
+
+## Limitations
+
+- Interface-level traffic only; a per-app breakdown would need `dumpsys netstats`.
+- Requires `adb` and a device.
+- Auto-picking expects a common Wi-Fi, cellular or Ethernet interface name; pass `--interface` otherwise.
+- Rates are sampled, so short bursts between ticks can be missed.
+
+## Related
+
+- [`android-perf`](../android-perf/) for CPU, memory and FPS.
+- [`devstate`](../devstate/) for a device snapshot including the foreground app.

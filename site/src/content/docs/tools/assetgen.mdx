@@ -1,0 +1,78 @@
+---
+title: assetgen
+description: "Generate Android density assets from one source PNG: launcher, notification, adaptive, 9-patch and debug badges."
+sidebar:
+  order: 4
+---
+
+`assetgen` turns one square source PNG into the density set an Android project
+needs. It covers legacy launcher icons (with optional round variants),
+notification icons, generic drawables, adaptive icons, 9-patch rescales and
+debug-only launcher badges. Scaling uses Lanczos3 and platform dp rounding.
+
+| | |
+| --- | --- |
+| Crate | [`assetgen`](https://crates.io/crates/assetgen) |
+| Binary | `assetgen` |
+| Device | No — offline, no Android SDK |
+| JSON | No JSON mode — prints one line per written file |
+
+## Install
+
+```bash
+cargo install assetgen
+```
+
+The source must be a square PNG. `assetgen` writes directly into a `res/`
+directory; it does not need Gradle or a connected device.
+
+## Examples
+
+```bash
+# Launcher icons: mipmap-*/ic_launcher.png at 48 dp
+assetgen launcher icon192.png -o app/src/main/res
+
+# Adaptive icon: 108 dp layers plus mipmap-anydpi-v26 entries
+assetgen adaptive fg432.png -o app/src/main/res --bg-color '#2196F3'
+
+# Debug launcher icons with an SVG badge, merged only into debug builds
+assetgen debug icon192.png -o app/src/debug/res --badge badge.svg
+```
+
+## Output
+
+There is no JSON mode. Each written file is printed as `path widthxheight`:
+
+```text
+mipmap-xxxhdpi/ic_launcher.png 192x192
+mipmap-xxxhdpi/ic_launcher_round.png 192x192
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Assets generated |
+| `2` | Bad input: unreadable or non-square source, invalid name, unknown density, or conflicting background flags |
+
+## CI snippet
+
+```yaml
+- run: cargo install assetgen
+- run: assetgen launcher icon192.png -o app/src/main/res
+- run: git diff --exit-code app/src/main/res
+```
+
+## Limitations
+
+- Source must be a square PNG; there is no vector input.
+- 9-patch input must be a valid `.9.png` with a one-pixel transparent border and valid markers.
+- Adaptive icons need exactly one background: `--bg-color` or `--bg`.
+- Debug badges are written to a separate `res/` tree; the AGP source-set merge is what makes them debug-only.
+- No JSON report and no Gradle task integration.
+
+## Related
+
+- [`iconkit`](../iconkit/) to fetch Material Symbols icons.
+- [`svg2vd`](../svg2vd/) to turn SVG artwork into VectorDrawable XML.
+- [`apkscan`](../apkscan/) to verify what actually landed in the APK.

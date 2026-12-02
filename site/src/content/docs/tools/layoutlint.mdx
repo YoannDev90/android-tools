@@ -1,0 +1,92 @@
+---
+title: layoutlint
+description: "Lint touch targets, overlap and labels from a uiautomator dump."
+sidebar:
+  order: 9
+---
+
+`layoutlint` finds the UI defects scripts and users trip over: touch targets
+under 48 dp, overlapping tap targets, clickable views with no visible label,
+and labels sitting on non-tappable nodes while an identical clickable target
+exists. It reports text or JSON and uses exit `1` as the CI gate.
+
+| | |
+| --- | --- |
+| Crate | [`layoutlint`](https://crates.io/crates/layoutlint) |
+| Binary | `layoutlint` |
+| Device | Optional — `--device` dumps; `--xml` replays offline |
+| JSON | Yes — `--json` report |
+
+## Install
+
+```bash
+cargo install layoutlint
+```
+
+Use `--device` to dump and lint in one step, or `--xml` to replay a saved
+uiautomator dump in CI with no device.
+
+## Examples
+
+```bash
+# Dump the connected device and lint it
+layoutlint --device
+
+# Replay a saved dump at a known density, machine-readable
+layoutlint --xml dump.xml --density 440 --json
+
+# Accept current findings, fail only on new ones
+layoutlint --xml dump.xml --write-baseline lint.txt
+layoutlint --xml dump.xml --baseline lint.txt
+```
+
+## Output
+
+```json
+{
+  "nodes": 3,
+  "density": 440,
+  "min_touch": 48,
+  "findings": [
+    {
+      "severity": "warning",
+      "rule": "touch-size",
+      "message": "target \"Send\" is 36.4x33.5 dp (min 48)",
+      "bounds": [800, 1800, 900, 1892]
+    }
+  ],
+  "errors": 0,
+  "warnings": 1,
+  "failed": true
+}
+```
+
+`rule` is one of `touch-size`, `overlap`, `unlabeled` or `duplicate-label`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | No finding, or `--warn-only` |
+| `1` | At least one finding (any severity) |
+| `2` | Unreadable dump, no device, screen off, or another error |
+
+## CI snippet
+
+```yaml
+- run: cargo install layoutlint
+- run: layoutlint --xml dump.xml --density 440 --baseline lint.txt
+```
+
+## Limitations
+
+- The node set comes from a uiautomator dump; screen off or locked devices fail.
+- The four rules are heuristics, not a full accessibility audit.
+- `--xml` defaults to 160 dpi; pass `--density` to match the device.
+- `--baseline` suppresses known findings but still fails on new ones.
+- `--warn-only` changes exit `1` to `0`; it never hides errors.
+
+## Related
+
+- [`uitool`](../uitool/) to produce `dump.xml` and interact with the screen.
+- [`scenediff`](../scenediff/) for visual regressions rather than layout rules.

@@ -1,0 +1,80 @@
+---
+title: logstream
+description: "Live Android log streamer with filters, crash detection and JSONL."
+sidebar:
+  order: 10
+---
+
+`logstream` is `logcat`, but actually nice. It streams the main, system and
+crash buffers filtered to one app, with a ratatui TUI for live search, level
+and tag filters, pid tracking, and crash/restart banners. Plain and JSONL
+modes keep it pipe-friendly.
+
+| | |
+| --- | --- |
+| Crate | [`logstream`](https://crates.io/crates/logstream) |
+| Binary | `logstream` |
+| Device | Yes for live mode — `--file` replays without a device |
+| JSON | Yes — `--json` JSONL; `--plain` for text |
+
+## Install
+
+```bash
+cargo install logstream
+```
+
+Live mode needs `adb` and an authorized device. `--file` replays a saved
+`logcat -v threadtime` stream, or stdin with `--file -`, so the same filters
+and crash detection work in CI.
+
+## Examples
+
+```bash
+# Follow one app and keep warnings and above
+logstream -p com.example.app -l w
+
+# JSONL for scripts
+logstream -p com.example.app --json | jq .
+
+# Replay a saved session and fail CI on a fatal crash
+logstream --file session.log --plain --fail-on-crash
+```
+
+## Output
+
+`--json` writes one JSON object per record (JSONL). Stack-trace continuation
+lines are folded into `msg` with `\n`:
+
+```json
+{"ts":"2026-03-10T14:22:33.456","ts_ms":1773152553456,"time":"14:22:33.456","pid":1234,"tid":5678,"level":"error","tag":"AndroidRuntime","msg":"FATAL EXCEPTION: main\n\tat com.example.Main.onCreate(Main.kt:42)"}
+```
+
+`level` is one of `verbose`, `debug`, `info`, `warn`, `error`, `fatal`.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The stream or file ended normally |
+| `1` | Any error; with `--fail-on-crash`, also when a fatal crash was seen |
+
+## CI snippet
+
+```yaml
+- run: cargo install logstream
+- run: logstream --file session.log --plain --fail-on-crash
+```
+
+## Limitations
+
+- Live mode reads the `main`, `system` and `crash` buffers, not every possible logcat buffer.
+- Crash detection targets `FATAL EXCEPTION` on `AndroidRuntime`; it is not a native crash parser.
+- App pid filtering follows one package; use `--all` to disable it.
+- TUI keys need an interactive terminal; CI should use `--plain` or `--json`.
+- `--file` expects `logcat -v threadtime` formatting.
+
+## Related
+
+- [logstream vs logcat](../../comparisons/logstream-vs-logcat/) for the full comparison.
+- [`atrace`](../atrace/) for platform traces around the same window.
+- [`android-perf`](../android-perf/) for performance numbers.

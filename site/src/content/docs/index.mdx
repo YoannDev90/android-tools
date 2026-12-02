@@ -78,7 +78,7 @@ guides for every channel.
 
 ## Start with one tool
 
-### Debug: `logstream`
+### Debug: [`logstream`](tools/logstream/)
 
 `logcat`, but actually usable. Filter by package, tag or level, search live,
 keep crash history, and switch to JSONL for scripts.
@@ -88,7 +88,7 @@ logstream --package com.example.app --tag ActivityManager
 logstream --plain --fail-on-crash --out session.log
 ```
 
-### UI: `uitool`
+### UI: [`uitool`](tools/uitool/)
 
 Dump the hierarchy, find a node, tap it, take a screenshot. No Appium server,
 no test framework, no ceremony.
@@ -99,7 +99,7 @@ uitool tap "Continue"
 uitool shot /tmp/screen.png
 ```
 
-### Ship: `apkscan`
+### Ship: [`apkscan`](tools/apkscan/)
 
 Audit an APK before it reaches a device. Check the manifest, permissions,
 components and size — all offline.
@@ -118,25 +118,28 @@ apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous
 
 ## All tools
 
+Each tool has a full page with install, real examples, JSON output, exit
+codes, a CI snippet and its limits. [Browse all tool pages →](tools/)
+
 | Tool | What it does | Install |
 | --- | --- | --- |
-| [`adbkit`](https://crates.io/crates/adbkit) | Shared adb helpers for the workspace — a library, not a binary | `cargo add adbkit` |
-| [`android-perf`](https://crates.io/crates/android-perf) | Live CPU, RAM, battery and FPS samples; cold and warm start benchmarks | `cargo install android-perf` |
-| [`apkctl`](https://crates.io/crates/apkctl) | Install APKs, grant permissions, clear data, restart, kill and uninstall apps | `cargo install apkctl` |
-| [`apkscan`](https://crates.io/crates/apkscan) | Static APK audit: manifest, permissions, components and size, no device | `cargo install apkscan` |
-| [`assetgen`](https://crates.io/crates/assetgen) | Launcher, notification, adaptive, 9-patch and debug-badge assets from one PNG | `cargo install assetgen` |
-| [`atrace`](https://crates.io/crates/atrace) | Capture an Android atrace trace from the connected device | `cargo install atrace` |
-| [`devstate`](https://crates.io/crates/devstate) | Snapshot build, battery, memory, storage, screen and foreground app | `cargo install devstate` |
-| [`dp2px`](https://crates.io/crates/dp2px) | Convert px, dp and sp offline or against the device's real density | `cargo install dp2px` |
-| [`iconkit`](https://crates.io/crates/iconkit) | Search Material Symbols and download SVG or VectorDrawable icons | `cargo install iconkit` |
-| [`layoutlint`](https://crates.io/crates/layoutlint) | Lint touch targets, overlap and labels from a uiautomator dump | `cargo install layoutlint` |
-| [`logstream`](https://crates.io/crates/logstream) | Live Android log streamer with filters, crash detection and JSONL | `cargo install logstream` |
-| [`netprof`](https://crates.io/crates/netprof) | Sample per-interface network throughput on a connected device | `cargo install netprof` |
-| [`resclean`](https://crates.io/crates/resclean) | Find dead `res/` resources and fail CI when the list grows | `cargo install resclean` |
-| [`scenediff`](https://crates.io/crates/scenediff) | Visual regression diff of two screenshots, files or device captures | `cargo install scenediff` |
-| [`svg2vd`](https://crates.io/crates/svg2vd) | Convert SVG to Android VectorDrawable XML, with no Android SDK | `cargo install svg2vd` |
-| [`uiflow`](https://crates.io/crates/uiflow) | Record and replay UI touch flows on a connected device | `cargo install uiflow` |
-| [`uitool`](https://crates.io/crates/uitool) | Dump, find, tap, swipe, type, screenshot and launch over adb | `cargo install uitool` |
+| [`adbkit`](tools/adbkit/) | Shared adb helpers for the workspace — a library, not a binary | `cargo add adbkit` |
+| [`android-perf`](tools/android-perf/) | Live CPU, RAM, battery and FPS samples; cold and warm start benchmarks | `cargo install android-perf` |
+| [`apkctl`](tools/apkctl/) | Install APKs, grant permissions, clear data, restart, kill and uninstall apps | `cargo install apkctl` |
+| [`apkscan`](tools/apkscan/) | Static APK audit: manifest, permissions, components and size, no device | `cargo install apkscan` |
+| [`assetgen`](tools/assetgen/) | Launcher, notification, adaptive, 9-patch and debug-badge assets from one PNG | `cargo install assetgen` |
+| [`atrace`](tools/atrace/) | Capture an Android atrace trace from the connected device | `cargo install atrace` |
+| [`devstate`](tools/devstate/) | Snapshot build, battery, memory, storage, screen and foreground app | `cargo install devstate` |
+| [`dp2px`](tools/dp2px/) | Convert px, dp and sp offline or against the device's real density | `cargo install dp2px` |
+| [`iconkit`](tools/iconkit/) | Search Material Symbols and download SVG or VectorDrawable icons | `cargo install iconkit` |
+| [`layoutlint`](tools/layoutlint/) | Lint touch targets, overlap and labels from a uiautomator dump | `cargo install layoutlint` |
+| [`logstream`](tools/logstream/) | Live Android log streamer with filters, crash detection and JSONL | `cargo install logstream` |
+| [`netprof`](tools/netprof/) | Sample per-interface network throughput on a connected device | `cargo install netprof` |
+| [`resclean`](tools/resclean/) | Find dead `res/` resources and fail CI when the list grows | `cargo install resclean` |
+| [`scenediff`](tools/scenediff/) | Visual regression diff of two screenshots, files or device captures | `cargo install scenediff` |
+| [`svg2vd`](tools/svg2vd/) | Convert SVG to Android VectorDrawable XML, with no Android SDK | `cargo install svg2vd` |
+| [`uiflow`](tools/uiflow/) | Record and replay UI touch flows on a connected device | `cargo install uiflow` |
+| [`uitool`](tools/uitool/) | Dump, find, tap, swipe, type, screenshot and launch over adb | `cargo install uitool` |
 
 ## No device required
 

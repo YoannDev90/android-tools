@@ -1,0 +1,91 @@
+---
+title: iconkit
+description: "Search Material Symbols and download SVG or VectorDrawable icons."
+sidebar:
+  order: 8
+---
+
+`iconkit` is the fonts.google.com/icons shelf on the command line. It parses
+Google's official Material Symbols metadata once, then searches names, tags
+and categories instantly from a local cache. `get` downloads SVG files or
+emits `res/drawable`-ready VectorDrawable XML through `svg2vd`.
+
+| | |
+| --- | --- |
+| Crate | [`iconkit`](https://crates.io/crates/iconkit) |
+| Binary | `iconkit` |
+| Device | No — network for the catalog and downloads |
+| JSON | Yes — `search --json` and `info --json` |
+
+## Install
+
+```bash
+cargo install iconkit
+```
+
+The first search downloads Google's Material Symbols metadata and caches it
+under `$XDG_CACHE_HOME/iconkit`. Search is offline after that; `get` downloads
+the icon files.
+
+## Examples
+
+```bash
+# Search by name, tag or category
+iconkit search alarm
+iconkit search clock --category Actions --limit 5
+
+# Inspect one icon: categories, tags, sizes and direct SVG URL
+iconkit info alarm
+
+# Download a VectorDrawable straight into a resource folder
+iconkit get alarm 13mp --vd -o app/src/main/res/drawable
+```
+
+## Output
+
+`search --json` prints an array of hit objects; `info --json` prints one entry
+per selected style. A hit looks like this (values illustrative):
+
+```json
+[
+  {
+    "name": "alarm",
+    "score": 100,
+    "popularity": 4882,
+    "categories": ["Actions"],
+    "tags": ["clock", "timer"],
+    "sizes_px": [20, 24, 40, 48]
+  }
+]
+```
+
+`get` prints `wrote <path>` for each file. Missing icons are reported on
+stderr and make the process exit `2`; files that did download are kept.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Every requested icon was found and written |
+| `2` | At least one icon was missing, or an error occurred |
+
+## CI snippet
+
+```yaml
+- run: cargo install iconkit
+- run: iconkit get alarm 13mp --vd -o app/src/main/res/drawable
+- run: test -f app/src/main/res/drawable/ic_alarm.xml
+```
+
+## Limitations
+
+- The catalog and downloads need network access; search is cached after the first fetch.
+- Only Material Symbols are supported, not arbitrary icon sets.
+- `--vd` output is limited by what Android VectorDrawable can express; see [`svg2vd`](../svg2vd/).
+- `--size` must be one of the icon's own sizes (20, 24, 40 or 48 px).
+- Missing icons exit `2` even when other requested icons succeeded.
+
+## Related
+
+- [`svg2vd`](../svg2vd/) for the SVG-to-VectorDrawable conversion details.
+- [`assetgen`](../assetgen/) for launcher, notification and adaptive assets.

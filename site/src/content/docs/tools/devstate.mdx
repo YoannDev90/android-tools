@@ -1,0 +1,105 @@
+---
+title: devstate
+description: "Snapshot a connected Android device: build, battery, memory, storage, screen and foreground app."
+sidebar:
+  order: 6
+---
+
+`devstate` gives you one compact snapshot of a device: manufacturer and model,
+Android release and API level, ABI and build type, battery, memory, `/data`
+storage, screen resolution and density, foreground package, wake state,
+thermal status, and debuggable/rooted flags. Values the device does not report
+are `null`, never invented.
+
+| | |
+| --- | --- |
+| Crate | [`devstate`](https://crates.io/crates/devstate) |
+| Binary | `devstate` |
+| Device | Yes — `adb` plus an authorized device |
+| JSON | Yes — `--json`, and `--all --json` for an array |
+
+## Install
+
+```bash
+cargo install devstate
+```
+
+`devstate` is read-only. It uses one `getprop` call plus targeted `dumpsys`
+reads; no root and no device-side install are required.
+
+## Examples
+
+```bash
+# Human-readable dashboard
+devstate
+
+# One JSON object
+devstate --json
+
+# Every connected device as a JSON array
+devstate --all --json
+```
+
+## Output
+
+```json
+{
+  "serial": "emulator-5554",
+  "manufacturer": "Google",
+  "model": "Pixel 8",
+  "android": "14",
+  "api": 34,
+  "abi": "arm64-v8a",
+  "build_type": "userdebug",
+  "battery_pct": 82,
+  "battery_status": "discharging",
+  "battery_temp_c": 31.5,
+  "memory_total_kb": 7960000,
+  "memory_available_kb": 3250000,
+  "storage_total_kb": 123000000,
+  "storage_available_kb": 50000000,
+  "screen_width": 1080,
+  "screen_height": 2400,
+  "density_dpi": 440,
+  "foreground": "com.example.app",
+  "screen_awake": true,
+  "thermal_status": "none",
+  "debuggable": true,
+  "rooted": false
+}
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Snapshot produced |
+| `1` | Bad arguments, no device, or an adb failure |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install devstate
+      devstate --json > devstate.json
+- uses: actions/upload-artifact@v4
+  with:
+    name: devstate
+    path: devstate.json
+```
+
+## Limitations
+
+- Requires `adb` and a device.
+- Optional values are `null` when the device or Android version does not report them.
+- Storage is the `/data` partition, not every mounted volume.
+- `rooted` means the adb shell uid is `0`, not that a `su` binary exists.
+- It is a point-in-time snapshot; there is no history or sampling.
+
+## Related
+
+- [`android-perf`](../android-perf/) for sampled performance metrics.
+- [`netprof`](../netprof/) for network throughput.

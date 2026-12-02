@@ -1,0 +1,78 @@
+---
+title: logstream vs logcat
+description: "When the platform logcat is enough, and when logstream is the better tool."
+sidebar:
+  order: 1
+---
+
+`logcat` is the platform primitive. `logstream` is a focused wrapper around it:
+one app, live filters, crash banners and JSONL. They solve overlapping but
+different jobs.
+
+| | `logcat` | `logstream` |
+| --- | --- | --- |
+| Install | Part of platform-tools | `cargo install logstream` |
+| Follow one app | `pidof` + `grep` | `-p com.example.app` |
+| Live search | Shell pipe / `grep` | `/` in the TUI |
+| Level and tag filters | `*:E`, `-s TAG` | `-l e`, `-t Tag`, `--skip Tag` |
+| Crash banner | Manual grep | Automatic on `FATAL EXCEPTION` |
+| JSONL | Not built in | `--json` |
+| Replay a saved file | Shell redirection | `--file run.log` |
+| CI crash gate | Custom grep | `--fail-on-crash` |
+| Buffers | Any `-b` buffer | `main`, `system`, `crash` |
+| Log format | Any `-v` format | `threadtime` parser |
+| Device required | Yes | Live yes; `--file` no |
+
+## What logcat is better at
+
+- Reading arbitrary buffers (`-b all`, `-b events`, `-b kernel`) and vendor-specific buffers.
+- Changing the exact output format (`-v long`, `-v epoch`, `-v printable`) and passing through every platform-tools flag.
+- Capturing a bug report or a raw session that another tool will parse later.
+- Working on a machine where installing another binary is not allowed.
+
+## What logstream adds
+
+- **App focus:** it resolves the package, follows its pid, and keeps crash history across a restart.
+- **Live TUI:** search, level and tag filters, scrollback and crash banners without composing a shell pipeline.
+- **Machine output:** `--json` emits JSONL, one object per record, with stack-trace continuations folded into `msg`.
+- **Replay:** `--file` runs the same filters over a saved `logcat -v threadtime` file or stdin.
+- **CI:** `--fail-on-crash` turns a fatal exception into exit `1`; `--plain` avoids TUI escape codes.
+
+## Same job, two commands
+
+```bash
+# Follow one app with warnings and above
+adb logcat -v threadtime | grep -E ' (W|E|F) ' | grep com.example.app
+
+# The same intent, with pid tracking and crash history
+logstream -p com.example.app -l w
+```
+
+```bash
+# Replay a saved session and fail on a fatal crash
+adb logcat -d > session.log
+grep -q 'FATAL EXCEPTION' session.log && exit 1
+
+logstream --file session.log --plain --fail-on-crash
+```
+
+```bash
+# JSONL for a script
+logstream -p com.example.app --json | jq -r 'select(.level == "error") | .msg'
+```
+
+## When to use which
+
+Use **logcat** when you need the raw platform stream, an unusual buffer or a
+format that `logstream` does not parse. Use **logstream** when you are
+debugging one app, want live search and crash context, or need a stable CI
+gate over a saved session.
+
+`logstream` does not replace `logcat`; it removes the shell plumbing around the
+common case.
+
+## Related
+
+- [`logstream` tool page](../../tools/logstream/)
+- [`atrace`](../../tools/atrace/) for platform traces
+- [`android-perf`](../../tools/android-perf/) for performance numbers

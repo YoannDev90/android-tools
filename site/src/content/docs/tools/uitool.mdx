@@ -1,0 +1,101 @@
+---
+title: uitool
+description: "Practical Android UI driver: dump, find, tap, swipe, type, screenshot and launch over adb."
+sidebar:
+  order: 16
+---
+
+`uitool` drives a device UI from the shell: dump the uiautomator hierarchy,
+find and wait for nodes by text or content-desc, tap by label or coordinates,
+swipe, long-press, type, take cropped or scaled screenshots, pick a color,
+launch activities and send keys. No Appium server, no test framework.
+
+| | |
+| --- | --- |
+| Crate | [`uitool`](https://crates.io/crates/uitool) |
+| Binary | `uitool` |
+| Device | Yes — `adb` plus an authorized, awake device |
+| JSON | Yes — `dump --json` and `find --json` |
+
+## Install
+
+```bash
+cargo install uitool
+```
+
+`uitool` needs `adb` and an authorized device. `uiautomator dump` fails on a
+locked or off screen, so wake the device first when needed.
+
+## Examples
+
+```bash
+# Dump labeled nodes and save the raw XML for layoutlint
+uitool dump --json
+uitool dump --xml dump.xml
+
+# Find and tap by label, with no coordinates
+uitool find "Settings" --clickable
+uitool tap "Aperçu"
+
+# Screenshot a cropped region and upscale it for inspection
+uitool shot --crop 0,100,1080,400 --scale 2 -o /tmp/screen.png
+```
+
+## Output
+
+```json
+{
+  "serial": "emulator-5554",
+  "count": 1,
+  "nodes": [
+    {
+      "text": "Save",
+      "desc": "",
+      "id": "com.example:id/save",
+      "label": "Save",
+      "clickable": true,
+      "self_clickable": true,
+      "bounds": [800, 1800, 900, 1892],
+      "cx": 850,
+      "cy": 1846
+    }
+  ]
+}
+```
+
+`find --json` uses the same node objects under `matches`; an empty report is
+printed before exiting `1`, so scripts can tell “no match” from a device error.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Command succeeded |
+| `1` | Any failure, including no match and runtime errors |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install uitool
+      uitool wait "Continue" -t 20
+      uitool tap "Continue"
+      uitool shot -o /tmp/after.png
+```
+
+## Limitations
+
+- Built on uiautomator; a locked or off screen makes dumps fail.
+- `find` and `wait` match text first, then content-desc, case-insensitively; they are not XPath selectors.
+- There is no test runner, assertion language, reporting or cross-platform support.
+- `tap <label>` picks a clickable match when possible, otherwise the first match.
+- Screenshot cropping and scaling are applied on the host after capture.
+
+## Related
+
+- [uitool vs Appium](../../comparisons/uitool-vs-appium/) for the full comparison.
+- [`uiflow`](../uiflow/) to replay a recorded touch flow.
+- [`layoutlint`](../layoutlint/) to lint the dumped hierarchy.

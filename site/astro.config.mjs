@@ -18,7 +18,11 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/YoannDev90/android-tools/edit/main/site/',
       },
-      sidebar: [{ label: 'Overview', link: '/' }],
+      sidebar: [
+        { label: 'Overview', link: '/' },
+        { label: 'Tools', items: [{ autogenerate: { directory: 'tools' } }] },
+        { label: 'Comparisons', items: [{ autogenerate: { directory: 'comparisons' } }] },
+      ],
     }),
   ],
 });

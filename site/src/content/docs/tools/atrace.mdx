@@ -1,0 +1,89 @@
+---
+title: atrace
+description: "Capture an Android atrace trace from a connected device."
+sidebar:
+  order: 5
+---
+
+`trace` starts `atrace` on the connected device, records for a fixed duration
+with a configurable ring buffer and category set, stops it, and writes the
+trace text to the host. `--list` prints the known categories and `--dry-run`
+shows the exact adb commands without touching a device.
+
+| | |
+| --- | --- |
+| Crate | [`atrace`](https://crates.io/crates/atrace) |
+| Binary | `trace` |
+| Device | Yes — `adb` plus an authorized device |
+| JSON | No JSON mode — writes a trace text file |
+
+## Install
+
+```bash
+cargo install atrace
+```
+
+The crate is `atrace`; the installed command is `trace`. The device must allow
+`atrace`; category availability depends on the Android build.
+
+## Examples
+
+```bash
+# Five seconds with the default categories, written to trace.txt
+trace
+
+# A longer startup trace with specific categories
+trace --duration 10 --category sched,gfx --out startup.txt
+
+# Inspect the adb commands without a device
+trace --dry-run --duration 3 --category sched
+```
+
+## Output
+
+`trace` writes the atrace text to `--out` (default `trace.txt`) and prints the
+command it ran. There is no JSON report. Use `--list` to discover categories:
+
+```text
+gfx
+input
+sched
+view
+webview
+...
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Trace captured and written |
+| `1` | Bad arguments, no device, or an adb/atrace failure |
+
+## CI snippet
+
+```yaml
+- uses: reactivecircus/android-emulator-runner@v2
+  with:
+    api-level: 34
+    script: |
+      cargo install atrace
+      trace --duration 5 --category sched,gfx --out trace.txt
+- uses: actions/upload-artifact@v4
+  with:
+    name: atrace
+    path: trace.txt
+```
+
+## Limitations
+
+- Requires `adb` and a device; `atrace` support and categories vary by Android build.
+- The output is atrace text, not a Perfetto protobuf trace.
+- The duration is fixed at start; there is no interactive stop.
+- Some builds restrict `atrace` or require elevated permissions.
+- No JSON mode.
+
+## Related
+
+- [`android-perf`](../android-perf/) for app-level CPU, memory and FPS numbers.
+- [`logstream`](../logstream/) for logs around the trace window.

@@ -1,0 +1,93 @@
+---
+title: scenediff
+description: "Visual regression diff of two screenshots, files or device captures."
+sidebar:
+  order: 13
+---
+
+`scenediff` compares two screenshots pixel by pixel, reports how many pixels
+differ, the percentage and the bounding box, and writes a red-marked overlay
+image. `--threshold` turns the comparison into a CI gate; `--region` ignores
+parts such as the status bar or a clock.
+
+| | |
+| --- | --- |
+| Crate | [`scenediff`](https://crates.io/crates/scenediff) |
+| Binary | `scenediff` |
+| Device | Optional — `--device` captures twice; files work offline |
+| JSON | Yes — `--json` report |
+
+## Install
+
+```bash
+cargo install scenediff
+```
+
+Compare two image files offline, or use `--device` to take both captures from
+the connected device.
+
+## Examples
+
+```bash
+# Any change fails
+scenediff before.png after.png
+
+# Allow up to 0.5% of pixels and write the overlay
+scenediff before.png after.png --threshold 0.5 -o diff.png
+
+# Ignore the status bar and compare only the content area
+scenediff before.png after.png --region 0,80,1080,2400
+```
+
+## Output
+
+```json
+{
+  "a": "before.png",
+  "b": "after.png",
+  "width": 1080,
+  "height": 2400,
+  "compared": 2592000,
+  "differing": 25920,
+  "percent": 1.0,
+  "bbox": [20, 30, 29, 39],
+  "out": "diff.png",
+  "threshold": 0.5,
+  "failed": true
+}
+```
+
+`bbox` is `[x1, y1, x2, y2]`, inclusive, or `null` when the images are
+identical.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Within the threshold (identical images always pass) |
+| `1` | Differing percentage strictly above the threshold |
+| `2` | Unreadable file, size mismatch, no device, or another error |
+
+## CI snippet
+
+```yaml
+- run: cargo install scenediff
+- run: scenediff before.png after.png --threshold 0.5 -o diff.png
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: visual-diff
+    path: diff.png
+```
+
+## Limitations
+
+- Pixels are compared on RGB only; alpha is ignored, and there is no per-pixel tolerance.
+- Images must have the same dimensions unless you use `--region`.
+- Device captures are noisy while animations run; crop or settle the screen first.
+- `--threshold` is a percentage of the compared area, not the full image when `--region` is used.
+
+## Related
+
+- [`uitool`](../uitool/) to capture screenshots from a device.
+- [`layoutlint`](../layoutlint/) for structural UI rules instead of pixels.

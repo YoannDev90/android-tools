@@ -1,0 +1,113 @@
+---
+title: android-perf
+description: "Sample CPU, RAM, battery and FPS, and benchmark cold or warm app starts."
+sidebar:
+  order: 1
+---
+
+`perf sample` polls one or more apps and streams CPU share, PSS, battery drain
+and frame stats as CSV, or writes one JSON document with per-app summaries.
+`perf start` runs `am start -W` repeatedly and reports min, median, mean, max
+and standard deviation for cold or warm launches. `perf compare` takes two
+JSON reports and fails when a metric regresses past a threshold.
+
+| | |
+| --- | --- |
+| Crate | [`android-perf`](https://crates.io/crates/android-perf) |
+| Binary | `perf` |
+| Device | Yes — `adb` plus an authorized device |
+| JSON | Yes — `--json` on `sample`, `start` and `compare` |
+
+## Install
+
+```bash
+cargo install android-perf
+```
+
+The crate is `android-perf`; the installed command is `perf`. It needs `adb` in
+`PATH` and a connected device for both sampling and launch benchmarks.
+
+## Examples
+
+```bash
+# One JSON document with per-app summaries
+perf sample -p com.example.app --json -o perf.json
+
+# Ten cold launches; the launcher activity is resolved automatically
+perf start -p com.example.app --runs 10 --json > start.json
+
+# Fail when mean launch time regresses by more than 10%
+perf compare baseline.json start.json --metric mean --max-regression-pct 10
+```
+
+## Output
+
+`perf sample --json` writes one document at the end of the run; `perf start
+--json` writes a separate report. A sample summary looks like this:
+
+```json
+{
+  "serial": "emulator-5554",
+  "interval_ms": 1000,
+  "samples": [
+    {"t_ms": 0, "app": "com.example.app", "pss_kb": 174251, "fps": 6.1}
+  ],
+  "summary": [
+    {
+      "app": "com.example.app",
+      "samples": 4,
+      "avg_cpu_pct": 1.7,
+      "max_pss_kb": 175180,
+      "avg_fps": 4.5,
+      "jank_pct": 1.2
+    }
+  ]
+}
+```
+
+`null` means “not available for that tick”, never a fabricated zero.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Sampling or benchmarking completed; `perf compare` found no regression |
+| `1` | `perf compare` found a regression above the threshold |
+| `2` | Bad arguments, no device, package not installed, or an adb failure |
+
+## CI snippet
+
+```yaml
+name: perf-regression
+on: [pull_request]
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install android-perf
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          script: |
+            perf start -p com.example.app --runs 10 --json > current.json
+            perf compare baseline.json current.json --max-regression-pct 10
+```
+
+Commit `baseline.json` from the same device image and build type; comparing
+across devices is not meaningful.
+
+## Limitations
+
+- Requires `adb` and a device; sampling and launch numbers are device-specific.
+- CPU is process-wide, not per-thread. FPS comes from `gfxinfo`, so it depends on the app rendering frames.
+- Battery mAh comes from `dumpsys batterystats` and is coarse on some builds.
+- Ticks where the app is not running are skipped and counted, not reported as zeroes.
+- `perf compare` accepts the JSON reports produced by `perf`, not arbitrary CSV.
+
+## Related
+
+- [`logstream`](../logstream/) for the log side of the same debugging session.
+- [`atrace`](../atrace/) for platform traces.
+- [`netprof`](../netprof/) for interface throughput.

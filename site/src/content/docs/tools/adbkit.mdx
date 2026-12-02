@@ -1,0 +1,89 @@
+---
+title: adbkit
+description: "Shared adb helpers for the android-tools workspace: device picking, shell wrappers and hierarchy parsing."
+sidebar:
+  order: 17
+---
+
+`adbkit` holds the adb plumbing the tools share: picking a device, listing
+serials, shell and exec-out wrappers with timeouts, launcher-activity
+resolution, density parsing and the uiautomator hierarchy model. Tool-specific
+behaviour stays in the tools that own it.
+
+| | |
+| --- | --- |
+| Crate | [`adbkit`](https://crates.io/crates/adbkit) |
+| Binary | None — library crate |
+| Device | Depends on the helper you call |
+| JSON | N/A — library, no CLI output |
+
+## Install
+
+```bash
+cargo add adbkit
+```
+
+`adbkit` is the shared library behind the CLI tools. It has no binary and no
+stable public API guarantee yet.
+
+## Examples
+
+```rust
+use adbkit::{pick_serial, Adb};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dev = Adb::new(pick_serial(None)?);
+    let model = dev.shell(&["getprop", "ro.product.model"])?;
+    println!("{}", model.trim());
+    Ok(())
+}
+```
+
+```rust
+let xml = adbkit::dump_hierarchy(&dev, "/sdcard/window.xml")?;
+let nodes = adbkit::hierarchy::parse_hierarchy(&xml);
+for node in nodes.iter().filter(|n| n.matches("Save")) {
+    println!("{} {:?}", node.label(), node.bounds);
+}
+```
+
+```rust
+use adbkit::{pick_serial, Adb};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dev = Adb::new(pick_serial(None)?);
+    let component = adbkit::resolve_launcher(&dev, "com.example.app")?;
+    let density = adbkit::device_density(&dev)?;
+    println!("{component} at {density} dpi");
+    Ok(())
+}
+```
+
+## Output
+
+There is no CLI output contract. Helpers return `anyhow::Result` values; pure
+parsers such as `parse_devices`, `parse_wm_density`, `parse_component` and
+`parse_hierarchy` return ordinary Rust values and are tested without a device.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| N/A | `adbkit` is a library; the calling binary decides its exit codes |
+
+## CI snippet
+
+```yaml
+- run: cargo test -p adbkit
+```
+
+## Limitations
+
+- No binary, no JSON report and no exit-code contract.
+- The API is workspace-internal and may change between releases.
+- It covers adb plumbing and hierarchy parsing, not app-specific workflows.
+- Device helpers need `adb` and an authorized device; pure parsers do not.
+
+## Related
+
+- Every CLI tool in this catalog uses `adbkit`; start with [`logstream`](../logstream/) or [`uitool`](../uitool/).

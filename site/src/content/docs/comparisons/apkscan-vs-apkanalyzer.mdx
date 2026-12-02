@@ -1,0 +1,66 @@
+---
+title: apkscan vs apkanalyzer
+description: "A standalone APK audit versus the Android SDK analyzer: capabilities, trade-offs and CI fit."
+sidebar:
+  order: 3
+---
+
+`apkanalyzer` ships with the Android SDK and can inspect resources, DEX and
+signatures. `apkscan` is a standalone Rust binary focused on the manifest,
+permissions, components and size, with JSON and CI gates.
+
+| | `apkscan` | `apkanalyzer` |
+| --- | --- | --- |
+| Install | `cargo install apkscan` | Android SDK command-line tools |
+| Runtime | Native binary | Java / SDK |
+| Device required | No | No |
+| Manifest summary | Yes | Yes |
+| Permissions and components | Yes, with dangerous markers | Yes |
+| `resources.arsc` resolution | No | Yes |
+| DEX analysis | No | Yes |
+| Signature inspection | No | Use the SDK `apksigner` tool |
+| APK size and largest entries | Yes | Yes |
+| JSON output | Yes | Limited / command-specific |
+| CI gates | `--fail-on-debuggable`, `--fail-on-dangerous`, `--require-permission` | Compose with shell |
+| Offline | Yes | Yes, with SDK installed |
+
+## What apkanalyzer is better at
+
+- Resolving resource references through `resources.arsc`.
+- Inspecting DEX packages, classes and methods.
+- Checking signing certificates with the SDK `apksigner` tool, alongside `apkanalyzer`.
+- Working inside a team that already has the Android SDK and its tooling.
+
+## What apkscan is better at
+
+- A release gate on a machine with no Android SDK.
+- Fast, script-friendly JSON for a dashboard or a PR comment.
+- Explicit gates for debuggable builds, dangerous permissions and required permissions.
+- Reading an APK as a ZIP without launching a JVM.
+
+## Same intent, different commands
+
+```bash
+# apkscan: one command, one gate, JSON available
+apkscan app-release.apk --fail-on-debuggable --fail-on-dangerous --json
+
+# apkanalyzer: manifest summary and size, then compose your own gate
+apkanalyzer manifest print app-release.apk
+apkanalyzer apk summary app-release.apk
+```
+
+## When to use which
+
+Use **apkanalyzer** when you need resource, DEX or signature analysis, or when
+the SDK is already part of the build image. Use **apkscan** when you want a
+small, fast, offline gate over the manifest, permissions, components and size,
+especially in CI.
+
+`apkscan` deliberately stays narrow: it is not a replacement for the full SDK
+analyzer.
+
+## Related
+
+- [`apkscan` tool page](../../tools/apkscan/)
+- [`apkctl`](../../tools/apkctl/) to install and exercise the APK
+- [`resclean`](../../tools/resclean/) to find dead resources in source
