@@ -16,8 +16,10 @@ For every tool (all of them, in lockstep — one version across the workspace):
 | Homebrew | `YoannDev90/homebrew-tap`, fed by `homebrew.yml` from the release `.rb` assets |
 | .deb / .rpm | `amd64` + `arm64`, attached to the same release (`packages.yml`) |
 | Arch | one source PKGBUILD per tool, `packaging/arch/<tool>/PKGBUILD` (`make_pkgbuild.py`) |
-| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`); `trace` and `uitest` names are owned upstream |
+| crates.io | every publishable crate, `adbkit` first and `svg2vd` before `iconkit` (`publish-crates.yml`); `trace` and `uitest` are published as `atrace` and `uiflow` because their names are owned upstream |
 | winget | one manifest per tool (`winget.yml`); a new identifier needs `winget-bootstrap.yml` once |
+
+`cargo install atrace` installs the `trace` binary; `cargo install uiflow` installs `uitest`.
 
 ## Cut a release
 

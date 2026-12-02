@@ -1,5 +1,7 @@
 # uitest
 
+crates.io: `cargo install uiflow` (binary `uitest`).
+
 Record a manual UI run on the device and replay it later — taps, swipes,
 long presses and multi-touch included.
 

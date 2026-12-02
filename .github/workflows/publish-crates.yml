@@ -23,6 +23,10 @@ on:
         description: "Release tag to publish (e.g. v0.1.0)"
         required: true
         type: string
+      ref:
+        description: "Git ref to check out (defaults to the release tag)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -41,17 +45,20 @@ jobs:
         id: reltag
         env:
           INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_REF: ${{ github.event.inputs.ref }}
           RUN_TAG: ${{ github.event.workflow_run.head_branch }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=${INPUT_REF:-$INPUT_TAG}" >> "$GITHUB_OUTPUT"
           else
             echo "tag=$RUN_TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=$RUN_TAG" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/checkout@v7
         with:
-          ref: ${{ steps.reltag.outputs.tag }}
+          ref: ${{ steps.reltag.outputs.ref }}
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -158,3 +165,11 @@ jobs:
           for crate in svg2vd apkscan apkctl assetgen devstate dp2px iconkit layoutlint logstream netprof android-perf resclean scenediff trace uitest uitool; do
             publish "$crate" || exit 1
           done
+
+      - name: Publish crates.io aliases for taken names
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          RELEASE_TAG: ${{ steps.reltag.outputs.tag }}
+        run: |
+          python3 scripts/publish_alias.py trace atrace "${RELEASE_TAG#v}"
+          python3 scripts/publish_alias.py uitest uiflow "${RELEASE_TAG#v}"
