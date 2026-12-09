@@ -1,10 +1,10 @@
 {
-  "total": 1338,
+  "total": 1347,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 207,
-      "total": 207
+      "crates_io": 215,
+      "total": 215
     },
     "android-perf": {
       "github": 38,
@@ -78,8 +78,8 @@
     },
     "svg2vd": {
       "github": 71,
-      "crates_io": 41,
-      "total": 112
+      "crates_io": 42,
+      "total": 113
     },
     "uiflow": {
       "github": 18,
@@ -92,5 +92,5 @@
       "total": 86
     }
   },
-  "updated": "2026-12-06"
+  "updated": "2026-12-09"
 }
