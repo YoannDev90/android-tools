@@ -1,6 +1,6 @@
 [package]
 name = "uiflow"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Record and replay UI touch flows on a connected Android device"
 license = "MIT"

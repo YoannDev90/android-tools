@@ -1,6 +1,6 @@
 [package]
 name = "devstate"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Snapshot a connected Android device — build, battery, memory, storage, screen and foreground app"
 license = "MIT"

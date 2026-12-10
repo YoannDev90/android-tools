@@ -1,6 +1,6 @@
 [package]
 name = "resclean"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Dead res/ resource detector for Android projects — CI gate"
 license = "MIT"

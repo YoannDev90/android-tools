@@ -1,6 +1,6 @@
 [package]
 name = "apkctl"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "App lifecycle over adb — install APKs, grant permissions, clear data/cache, restart, kill, uninstall, deep links"
 license = "MIT"

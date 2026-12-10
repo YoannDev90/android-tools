@@ -1,6 +1,6 @@
 [package]
 name = "netprof"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Sample per-interface network throughput on the connected Android device"
 license = "MIT"

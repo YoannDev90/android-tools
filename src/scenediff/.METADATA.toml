@@ -1,6 +1,6 @@
 [package]
 name = "scenediff"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Visual regression diff of two screenshots, files or device captures"
 license = "MIT"

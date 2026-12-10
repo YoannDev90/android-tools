@@ -1,6 +1,6 @@
 [package]
 name = "apkscan"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Static APK audit — manifest, permissions, components and size without a device"
 license = "MIT"

@@ -1,6 +1,6 @@
 [package]
 name = "atrace"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "Capture an Android atrace/perfetto trace from the connected device"
 license = "MIT"
@@ -11,6 +11,6 @@ name = "trace"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { version = "1.0.1", path = "../adbkit" }
+adbkit = { version = "1.0.3", path = "../adbkit" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
