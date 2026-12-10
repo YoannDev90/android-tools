@@ -4,7 +4,7 @@
 # Regenerate once the release tag is pushed: python3 scripts/make_pkgbuild.py
 
 pkgname=iconkit
-pkgver=1.0.1
+pkgver=1.0.4
 pkgrel=1
 pkgdesc='Material Symbols icon search and downloader — browse fonts.google.com/icons, fetch SVG or VectorDrawable'
 arch=('x86_64' 'aarch64')
@@ -16,7 +16,7 @@ license=('MIT')
 options=(!lto)
 makedepends=('rust')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/YoannDev90/android-tools/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('e28aa49626b14f128370dd7cebc393ccd9021ab6061df08d4667ec7686112bd6')
+sha256sums=('d3eeb4288d7aa935b277059a53a7a58752524761161eeace700b7b8524925282')
 
 # The tarball is the whole workspace: path dependencies (adbkit, svg2vd) live
 # in sibling directories, so cargo runs from the workspace root and builds
