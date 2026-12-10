@@ -1,6 +1,6 @@
 [package]
 name = "layoutlint"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2021"
 description = "UI hierarchy lint — touch targets, overlap, labels, from a uiautomator dump"
 license = "MIT"
@@ -11,7 +11,7 @@ name = "layoutlint"
 path = "src/main.rs"
 
 [dependencies]
-adbkit = { path = "../adbkit", version = "1.0.3" }
+adbkit = { path = "../adbkit", version = "1.0.4" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }

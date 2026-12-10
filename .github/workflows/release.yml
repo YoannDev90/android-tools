@@ -266,7 +266,7 @@ jobs:
         run: |
           # Remove the granular manifests
           rm -f artifacts/*-dist-manifest.json
-      - name: Create GitHub Release
+      - name: Create draft GitHub Release
         env:
           PRERELEASE_FLAG: "${{ fromJson(steps.host.outputs.manifest).announcement_is_prerelease && '--prerelease' || '' }}"
           ANNOUNCEMENT_TITLE: "${{ fromJson(steps.host.outputs.manifest).announcement_title }}"
@@ -276,7 +276,34 @@ jobs:
           # Write and read notes from a file to avoid quoting breaking things
           echo "$ANNOUNCEMENT_BODY" > $RUNNER_TEMP/notes.txt
 
-          gh release create "${{ needs.plan.outputs.tag }}" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt" artifacts/*
+          if gh release view "${{ needs.plan.outputs.tag }}" >/dev/null 2>&1; then
+            gh release edit "${{ needs.plan.outputs.tag }}" --draft --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt"
+          else
+            gh release create "${{ needs.plan.outputs.tag }}" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --draft --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt"
+          fi
+
+      - name: Upload assets to draft release
+        run: |
+          # Throttle uploads: GitHub rejects bulk release uploads with HTTP 403
+          # secondary rate limits when hundreds of assets are created at once.
+          for f in artifacts/*; do
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if gh release upload "${{ needs.plan.outputs.tag }}" "$f" --clobber; then
+                ok=1
+                break
+              fi
+              sleep 20
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "Failed to upload $f" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+
+      - name: Publish GitHub Release
+        run: gh release edit "${{ needs.plan.outputs.tag }}" --draft=false
 
   announce:
     needs:

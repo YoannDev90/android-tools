@@ -1,6 +1,6 @@
 [package]
 name = "svg2vd"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2021"
 description = "SVG → Android VectorDrawable XML converter — pure, no device, no Android SDK"
 license = "MIT"

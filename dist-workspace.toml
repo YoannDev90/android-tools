@@ -26,6 +26,9 @@ tap = "YoannDev90/homebrew-tap"
 publish-jobs = []
 # Which actions to run on pull requests
 pr-run-mode = "plan"
+# release.yml is customized for GitHub immutable releases: create a draft,
+# upload assets with throttling, then publish.
+allow-dirty = ["ci"]
 # CI backends to support
 ci = "github"
 # Path that installers should place binaries in

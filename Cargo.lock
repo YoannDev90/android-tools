@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "adbkit"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "roxmltree 0.21.2",
@@ -33,7 +33,7 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
 name = "android-perf"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "android-tools-mcp"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -113,7 +113,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "apkctl"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -124,7 +124,7 @@ dependencies = [
 
 [[package]]
 name = "apkscan"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "clap",
@@ -156,7 +156,7 @@ checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
 
 [[package]]
 name = "assetgen"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "clap",
@@ -177,7 +177,7 @@ dependencies = [
 
 [[package]]
 name = "atrace"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -568,7 +568,7 @@ dependencies = [
 
 [[package]]
 name = "devstate"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -609,7 +609,7 @@ dependencies = [
 
 [[package]]
 name = "dp2px"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -966,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "iconkit"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "clap",
@@ -1146,7 +1146,7 @@ checksum = "bf36173d4167ed999940f804952e6b08197cae5ad5d572eb4db150ce8ad5d58f"
 
 [[package]]
 name = "layoutlint"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -1211,7 +1211,7 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "logstream"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -1323,7 +1323,7 @@ dependencies = [
 
 [[package]]
 name = "netprof"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -1883,7 +1883,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "resclean"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "clap",
@@ -2061,7 +2061,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "scenediff"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -2355,7 +2355,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "svg2vd"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "anyhow",
  "clap",
@@ -2670,7 +2670,7 @@ checksum = "2896d95c02a80c6d6a5d6e953d479f5ddf2dfdb6a244441010e373ac0fb88971"
 
 [[package]]
 name = "uiflow"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
@@ -2681,7 +2681,7 @@ dependencies = [
 
 [[package]]
 name = "uitool"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "adbkit",
  "anyhow",
