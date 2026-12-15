@@ -1,96 +1,96 @@
 {
-  "total": 1578,
+  "total": 2165,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 218,
-      "total": 218
+      "crates_io": 268,
+      "total": 268
     },
     "android-perf": {
-      "github": 52,
-      "crates_io": 4,
-      "total": 56
+      "github": 75,
+      "crates_io": 6,
+      "total": 81
     },
     "android-tools-mcp": {
       "github": 0,
-      "crates_io": 0,
-      "total": 0
+      "crates_io": 2,
+      "total": 2
     },
     "apkctl": {
-      "github": 100,
-      "crates_io": 16,
-      "total": 116
+      "github": 133,
+      "crates_io": 18,
+      "total": 151
     },
     "apkscan": {
-      "github": 67,
-      "crates_io": 4,
-      "total": 71
+      "github": 90,
+      "crates_io": 6,
+      "total": 96
     },
     "assetgen": {
-      "github": 83,
-      "crates_io": 15,
-      "total": 98
+      "github": 141,
+      "crates_io": 17,
+      "total": 158
     },
     "atrace": {
-      "github": 32,
-      "crates_io": 7,
-      "total": 39
+      "github": 45,
+      "crates_io": 9,
+      "total": 54
     },
     "devstate": {
-      "github": 49,
-      "crates_io": 4,
-      "total": 53
+      "github": 72,
+      "crates_io": 6,
+      "total": 78
     },
     "dp2px": {
-      "github": 88,
-      "crates_io": 15,
-      "total": 103
+      "github": 121,
+      "crates_io": 17,
+      "total": 138
     },
     "iconkit": {
-      "github": 82,
-      "crates_io": 16,
-      "total": 98
+      "github": 140,
+      "crates_io": 18,
+      "total": 158
     },
     "layoutlint": {
-      "github": 87,
-      "crates_io": 16,
-      "total": 103
+      "github": 120,
+      "crates_io": 18,
+      "total": 138
     },
     "logstream": {
-      "github": 89,
-      "crates_io": 17,
-      "total": 106
+      "github": 122,
+      "crates_io": 19,
+      "total": 141
     },
     "netprof": {
-      "github": 49,
-      "crates_io": 4,
-      "total": 53
+      "github": 72,
+      "crates_io": 6,
+      "total": 78
     },
     "resclean": {
-      "github": 80,
-      "crates_io": 15,
-      "total": 95
+      "github": 113,
+      "crates_io": 17,
+      "total": 130
     },
     "scenediff": {
-      "github": 81,
-      "crates_io": 22,
-      "total": 103
+      "github": 114,
+      "crates_io": 24,
+      "total": 138
     },
     "svg2vd": {
-      "github": 85,
-      "crates_io": 42,
-      "total": 127
+      "github": 118,
+      "crates_io": 49,
+      "total": 167
     },
     "uiflow": {
-      "github": 32,
-      "crates_io": 7,
-      "total": 39
+      "github": 45,
+      "crates_io": 9,
+      "total": 54
     },
     "uitool": {
-      "github": 83,
-      "crates_io": 17,
-      "total": 100
+      "github": 116,
+      "crates_io": 19,
+      "total": 135
     }
   },
-  "updated": "2026-12-10"
+  "updated": "2026-12-15"
 }
