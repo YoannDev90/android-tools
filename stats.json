@@ -1,5 +1,5 @@
 {
-  "total": 2181,
+  "total": 2222,
   "tools": {
     "adbkit": {
       "github": 0,
@@ -7,9 +7,9 @@
       "total": 276
     },
     "android-perf": {
-      "github": 75,
+      "github": 76,
       "crates_io": 6,
-      "total": 81
+      "total": 82
     },
     "android-tools-mcp": {
       "github": 0,
@@ -17,79 +17,79 @@
       "total": 2
     },
     "apkctl": {
-      "github": 133,
+      "github": 138,
       "crates_io": 18,
-      "total": 151
+      "total": 156
     },
     "apkscan": {
-      "github": 90,
+      "github": 91,
       "crates_io": 6,
-      "total": 96
+      "total": 97
     },
     "assetgen": {
-      "github": 145,
+      "github": 154,
       "crates_io": 17,
-      "total": 162
+      "total": 171
     },
     "atrace": {
-      "github": 45,
+      "github": 46,
       "crates_io": 9,
-      "total": 54
+      "total": 55
     },
     "devstate": {
-      "github": 72,
+      "github": 73,
       "crates_io": 6,
-      "total": 78
+      "total": 79
     },
     "dp2px": {
-      "github": 121,
+      "github": 126,
       "crates_io": 17,
-      "total": 138
+      "total": 143
     },
     "iconkit": {
-      "github": 143,
+      "github": 152,
       "crates_io": 18,
-      "total": 161
+      "total": 170
     },
     "layoutlint": {
-      "github": 120,
+      "github": 121,
       "crates_io": 18,
-      "total": 138
+      "total": 139
     },
     "logstream": {
-      "github": 122,
+      "github": 124,
       "crates_io": 19,
-      "total": 141
+      "total": 143
     },
     "netprof": {
-      "github": 72,
+      "github": 73,
       "crates_io": 6,
-      "total": 78
+      "total": 79
     },
     "resclean": {
-      "github": 113,
+      "github": 114,
       "crates_io": 17,
-      "total": 130
+      "total": 131
     },
     "scenediff": {
-      "github": 114,
+      "github": 115,
       "crates_io": 24,
-      "total": 138
+      "total": 139
     },
     "svg2vd": {
-      "github": 118,
+      "github": 119,
       "crates_io": 50,
-      "total": 168
+      "total": 169
     },
     "uiflow": {
-      "github": 45,
+      "github": 46,
       "crates_io": 9,
-      "total": 54
+      "total": 55
     },
     "uitool": {
-      "github": 116,
+      "github": 117,
       "crates_io": 19,
-      "total": 135
+      "total": 136
     }
   },
   "updated": "2026-12-16"
