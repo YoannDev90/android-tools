@@ -1,0 +1,74 @@
+name: Open winget PRs
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would be opened"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open package PRs
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.parse, urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          dry_run = os.environ.get("DRY_RUN", "true").lower() == "true"
+          api = "https://api.github.com"
+          packages = [
+              "apkscan", "apkctl", "devstate", "dp2px", "layoutlint",
+              "netprof", "android-perf", "resclean", "scenediff", "svg2vd",
+              "atrace", "uiflow", "uitool",
+          ]
+
+          def request(method, path, data=None):
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(
+                  api + path,
+                  data=body,
+                  method=method,
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "android-tools-winget",
+                  },
+              )
+              with urllib.request.urlopen(req) as response:
+                  return json.load(response)
+
+          user = request("GET", "/user")
+          print(f"authenticated as {user['login']}")
+
+          for package in packages:
+              head = f"YoannDev90:winget/{package}-1.0.4"
+              query = urllib.parse.urlencode({"head": head, "state": "open"})
+              existing = request("GET", f"/repos/microsoft/winget-pkgs/pulls?{query}")
+              if existing:
+                  print(f"skip {package}: already open")
+                  continue
+              if dry_run:
+                  print(f"would open {package}")
+                  continue
+              pr = request(
+                  "POST",
+                  "/repos/microsoft/winget-pkgs/pulls",
+                  {
+                      "title": f"New package: YoannDev90.{package} version 1.0.4",
+                      "head": head,
+                      "base": "master",
+                  },
+              )
+              print(f"opened {package}: {pr['html_url']}")
+          PY
