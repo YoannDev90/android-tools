@@ -1,5 +1,5 @@
 {
-  "total": 2276,
+  "total": 2278,
   "tools": {
     "adbkit": {
       "github": 0,
@@ -27,9 +27,9 @@
       "total": 100
     },
     "assetgen": {
-      "github": 156,
+      "github": 157,
       "crates_io": 17,
-      "total": 173
+      "total": 174
     },
     "atrace": {
       "github": 49,
@@ -47,9 +47,9 @@
       "total": 146
     },
     "iconkit": {
-      "github": 153,
+      "github": 154,
       "crates_io": 18,
-      "total": 171
+      "total": 172
     },
     "layoutlint": {
       "github": 124,
