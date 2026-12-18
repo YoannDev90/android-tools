@@ -1,10 +1,10 @@
 {
-  "total": 2289,
+  "total": 2304,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 276,
-      "total": 276
+      "crates_io": 279,
+      "total": 279
     },
     "android-perf": {
       "github": 79,
@@ -27,9 +27,9 @@
       "total": 101
     },
     "assetgen": {
-      "github": 162,
+      "github": 169,
       "crates_io": 17,
-      "total": 179
+      "total": 186
     },
     "atrace": {
       "github": 49,
@@ -47,9 +47,9 @@
       "total": 146
     },
     "iconkit": {
-      "github": 159,
+      "github": 164,
       "crates_io": 18,
-      "total": 177
+      "total": 182
     },
     "layoutlint": {
       "github": 124,
