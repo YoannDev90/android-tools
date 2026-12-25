@@ -1,5 +1,5 @@
 {
-  "total": 2676,
+  "total": 2691,
   "tools": {
     "adbkit": {
       "github": 0,
@@ -27,9 +27,9 @@
       "total": 101
     },
     "assetgen": {
-      "github": 329,
+      "github": 336,
       "crates_io": 18,
-      "total": 347
+      "total": 354
     },
     "atrace": {
       "github": 49,
@@ -47,9 +47,9 @@
       "total": 150
     },
     "iconkit": {
-      "github": 285,
+      "github": 291,
       "crates_io": 18,
-      "total": 303
+      "total": 309
     },
     "layoutlint": {
       "github": 124,
@@ -57,9 +57,9 @@
       "total": 142
     },
     "logstream": {
-      "github": 170,
+      "github": 171,
       "crates_io": 19,
-      "total": 189
+      "total": 190
     },
     "netprof": {
       "github": 77,
@@ -78,8 +78,8 @@
     },
     "svg2vd": {
       "github": 123,
-      "crates_io": 52,
-      "total": 175
+      "crates_io": 53,
+      "total": 176
     },
     "uiflow": {
       "github": 50,
@@ -92,5 +92,5 @@
       "total": 144
     }
   },
-  "updated": "2026-12-24"
+  "updated": "2026-12-25"
 }
