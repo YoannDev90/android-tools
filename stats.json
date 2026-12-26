@@ -1,10 +1,10 @@
 {
-  "total": 2756,
+  "total": 2776,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 309,
-      "total": 309
+      "crates_io": 311,
+      "total": 311
     },
     "android-perf": {
       "github": 79,
@@ -27,9 +27,9 @@
       "total": 101
     },
     "assetgen": {
-      "github": 361,
+      "github": 367,
       "crates_io": 18,
-      "total": 379
+      "total": 385
     },
     "atrace": {
       "github": 49,
@@ -47,9 +47,9 @@
       "total": 150
     },
     "iconkit": {
-      "github": 315,
+      "github": 324,
       "crates_io": 18,
-      "total": 333
+      "total": 342
     },
     "layoutlint": {
       "github": 124,
@@ -57,9 +57,9 @@
       "total": 142
     },
     "logstream": {
-      "github": 179,
+      "github": 181,
       "crates_io": 19,
-      "total": 198
+      "total": 200
     },
     "netprof": {
       "github": 77,
@@ -83,8 +83,8 @@
     },
     "uiflow": {
       "github": 50,
-      "crates_io": 9,
-      "total": 59
+      "crates_io": 10,
+      "total": 60
     },
     "uitool": {
       "github": 124,
