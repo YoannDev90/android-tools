@@ -1,5 +1,5 @@
 {
-  "total": 2824,
+  "total": 2840,
   "tools": {
     "adbkit": {
       "github": 0,
@@ -27,9 +27,9 @@
       "total": 101
     },
     "assetgen": {
-      "github": 386,
+      "github": 394,
       "crates_io": 18,
-      "total": 404
+      "total": 412
     },
     "atrace": {
       "github": 49,
@@ -47,9 +47,9 @@
       "total": 151
     },
     "iconkit": {
-      "github": 340,
+      "github": 346,
       "crates_io": 18,
-      "total": 358
+      "total": 364
     },
     "layoutlint": {
       "github": 124,
@@ -57,9 +57,9 @@
       "total": 142
     },
     "logstream": {
-      "github": 190,
+      "github": 192,
       "crates_io": 19,
-      "total": 209
+      "total": 211
     },
     "netprof": {
       "github": 77,
