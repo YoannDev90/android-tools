@@ -1,15 +1,15 @@
 {
-  "total": 3052,
+  "total": 3117,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 326,
-      "total": 326
+      "crates_io": 329,
+      "total": 329
     },
     "android-perf": {
-      "github": 84,
+      "github": 86,
       "crates_io": 6,
-      "total": 90
+      "total": 92
     },
     "android-tools-mcp": {
       "github": 0,
@@ -17,9 +17,9 @@
       "total": 2
     },
     "apkctl": {
-      "github": 157,
+      "github": 159,
       "crates_io": 18,
-      "total": 175
+      "total": 177
     },
     "apkscan": {
       "github": 95,
@@ -27,19 +27,19 @@
       "total": 102
     },
     "assetgen": {
-      "github": 489,
+      "github": 517,
       "crates_io": 18,
-      "total": 507
+      "total": 535
     },
     "atrace": {
-      "github": 50,
+      "github": 53,
       "crates_io": 10,
-      "total": 60
+      "total": 63
     },
     "devstate": {
-      "github": 78,
+      "github": 80,
       "crates_io": 7,
-      "total": 85
+      "total": 87
     },
     "dp2px": {
       "github": 134,
@@ -47,19 +47,19 @@
       "total": 152
     },
     "iconkit": {
-      "github": 404,
+      "github": 414,
       "crates_io": 18,
-      "total": 422
+      "total": 432
     },
     "layoutlint": {
-      "github": 125,
+      "github": 127,
       "crates_io": 18,
-      "total": 143
+      "total": 145
     },
     "logstream": {
-      "github": 217,
+      "github": 223,
       "crates_io": 19,
-      "total": 236
+      "total": 242
     },
     "netprof": {
       "github": 78,
@@ -72,9 +72,9 @@
       "total": 136
     },
     "scenediff": {
-      "github": 120,
+      "github": 123,
       "crates_io": 25,
-      "total": 145
+      "total": 148
     },
     "svg2vd": {
       "github": 124,
@@ -82,14 +82,14 @@
       "total": 180
     },
     "uiflow": {
-      "github": 51,
+      "github": 53,
       "crates_io": 10,
-      "total": 61
+      "total": 63
     },
     "uitool": {
-      "github": 125,
+      "github": 127,
       "crates_io": 20,
-      "total": 145
+      "total": 147
     }
   },
   "updated": "2026-12-30"
