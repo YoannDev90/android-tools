@@ -1,15 +1,15 @@
 {
-  "total": 3309,
+  "total": 3424,
   "tools": {
     "adbkit": {
       "github": 0,
-      "crates_io": 330,
-      "total": 330
+      "crates_io": 334,
+      "total": 334
     },
     "android-perf": {
-      "github": 104,
+      "github": 113,
       "crates_io": 6,
-      "total": 110
+      "total": 119
     },
     "android-tools-mcp": {
       "github": 0,
@@ -17,9 +17,9 @@
       "total": 2
     },
     "apkctl": {
-      "github": 177,
+      "github": 184,
       "crates_io": 18,
-      "total": 195
+      "total": 202
     },
     "apkscan": {
       "github": 95,
@@ -27,19 +27,19 @@
       "total": 102
     },
     "assetgen": {
-      "github": 538,
+      "github": 552,
       "crates_io": 18,
-      "total": 556
+      "total": 570
     },
     "atrace": {
-      "github": 76,
+      "github": 85,
       "crates_io": 10,
-      "total": 86
+      "total": 95
     },
     "devstate": {
-      "github": 103,
+      "github": 110,
       "crates_io": 7,
-      "total": 110
+      "total": 117
     },
     "dp2px": {
       "github": 134,
@@ -47,19 +47,19 @@
       "total": 152
     },
     "iconkit": {
-      "github": 424,
+      "github": 445,
       "crates_io": 18,
-      "total": 442
+      "total": 463
     },
     "layoutlint": {
-      "github": 144,
+      "github": 153,
       "crates_io": 18,
-      "total": 162
+      "total": 171
     },
     "logstream": {
-      "github": 227,
+      "github": 235,
       "crates_io": 19,
-      "total": 246
+      "total": 254
     },
     "netprof": {
       "github": 78,
@@ -72,9 +72,9 @@
       "total": 136
     },
     "scenediff": {
-      "github": 146,
+      "github": 155,
       "crates_io": 25,
-      "total": 171
+      "total": 180
     },
     "svg2vd": {
       "github": 124,
@@ -82,14 +82,14 @@
       "total": 180
     },
     "uiflow": {
-      "github": 70,
+      "github": 79,
       "crates_io": 10,
-      "total": 80
+      "total": 89
     },
     "uitool": {
-      "github": 144,
+      "github": 153,
       "crates_io": 20,
-      "total": 164
+      "total": 173
     }
   },
   "updated": "2026-12-31"
